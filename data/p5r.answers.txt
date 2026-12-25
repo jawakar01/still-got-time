@@ -1,0 +1,48 @@
+; One block per character. "R3" is the scene that takes you TO rank 3.
+; Answers are paraphrased on purpose: pick the option that means this.
+; "+3" is the points, assuming you carry a matching Persona. "?" means nobody has confirmed it yet.
+# ryuji
+source: https://www.rpgsite.net/feature/5471-persona-5-royal-ryuji-confidant-guide-chariot-choices-unlocks
+R2: +3 trust him | +2 ask if he wants to go back | +2 (phone) tell him he's still fast
+R3: +2 suggest not fighting | +3 tell him to calm down | +2 (phone) agree he's got a temper
+R4: +3 ask if he's worried | +3 say you get how he feels
+R5: +3 ask about the protein powder | +2 say they seem conflicted | +3 agree the advisor is a jerk | +2 (phone) tell him not to worry
+R6: +3 offer to train at your place | +3 say to trust Nakaoka | +3 say you totally get it | +2 (phone) he should've hit back
+R7: +3 suggest talking to Takeishi | +3 say you think it's cool
+R8: +3 say it worked out | +3 say you only watched | +3 say he wasn't cool | +2 (phone) ask if it's case closed
+R9: +3 ask if he's satisfied | +3 tell him not to go back | +3 agree he's right | +2 say you're glad too | +2 (phone) congratulate him
+R10: any
+# mishima
+source: https://clutchpoints.com/gaming/yuuki-mishima-confidant-guide
+R1: any
+R2: any | +3 praise the good work | +3 say it sounds cool | +2 compliment the hustle
+R3: +3 call it a great idea | +2 claim you're in the fan group | +2 say it's not his fault | +2 agree talking in person is better
+R4: +3 pick the steak | +2 say they're amazing | any | +2 agree the PR worked
+R5: +3 ask if it's for you | +2 agree protection is smart | +2 let them relax
+R6: +2 tell him to just say it | +2 rumours are often wrong | any | +2 agree and praise the work
+R7: any | any | +3 suggest the fan site could help | +2 show concern or encourage him
+R8: +3 refuse to leave them behind | +2 tell him to stand up | +3 call him super cool | +2 say he'll be fine
+R9: +3 praise his courage | any | any | any | +2 say you see a sparkle
+R10: any | +3 call it courageous | any | any
+# maruki
+source: https://www.rpgsite.net/feature/9598-persona-5-royal-maruki-councillor-confidant-choices-unlock-guide
+R2: +2 admit you're nervous | +3 agree it sounds right | +2 accept, it's fine
+R3: +2 credit him for the progress | +2 say you remember the research | +2 say pain can be necessary | +2 ask if it helped | +2 praise his earlier work
+R4: +3 agree it's surprisingly sharp | +3 ask if that's his research | +2 call the plan excellent | +3 say it sounds fun | +2 say you're doing fine
+R5: +3 say it looks great | +3 admit he has a point | +2 blame the senses, or accept it's taste | +2 agree, sort of | +2 say you don't mind
+R6: +2 ? offer him more | +3 agree to help him | +2 ? suggest giving up on it | +2 tell him to calm down
+R7: +3 praise his dedication | +3 admit you don't know | bring up a change of heart | +3 call the idea far-fetched
+R8: +3 ask him to explain | +3 react with excitement | +3 thank him for the meal | +3 say you have a deal | +3 congratulate him on the paper | +2 agree to celebrate | +2 call him trustworthy
+R9: +3 say you feel a bit down
+# kawakami
+source: https://www.rpgsite.net/feature/5473-persona-5-confidant-guide-death-tae-takemi
+R1: +3 agree to keep it quiet
+R2: +2 yes, it pains you | +2 deny anything weird | +2 (phone) any
+R3: +2 say they help, or suggest real cooking | +3 promise to request her more | +2 (phone) say thanks
+R4: +2 call the guy rude | +3 tell her to value herself
+R5: +2 call it fun, or ask who's really in charge | +2 show sympathy, or ask if she stopped | +2 (phone) offer to share the curry
+R6: +2 tell her to rest | +3 ask if she's OK, or send her home | +2 (phone) ask how she's feeling
+R7: +3 tell her not to pay them | +3 urge her to think it over
+R8: +3 ask if that's what she really wants | +3 back whatever she's decided | +3 any | +3 any | +2 (phone) say you're welcome
+R9: +3 dismiss it as silly | +3 any | friends: +2 say not really. Romance: +2 say you want to keep seeing her | friends: +2 acknowledge it. Romance: say you meant it | friends: you're master and maid. Romance: you're a man and a woman
+R10: any

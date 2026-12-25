@@ -1,0 +1,92 @@
+; One block per character. "R3" is the scene that takes you TO rank 3.
+; Answers are paraphrased on purpose: pick the option that means this.
+; Here "+3" is bonus MAG only. Dialogue never affects your bond rank in this game.
+# strohl
+source: https://www.rpgsite.net/guide/16410-metaphor-refantazio-follower-guide-all-the-highest-bonus-mag-dialogue-options-and-full-ability-lists
+R2: +3 look for a way to help, suggest a visit, or say friends help each other
+R3: +3 question how they refused to help
+R4: +3 ask to see his home, joke about the inheritance, or go with him
+R5: +3 say nerves are normal
+R6: +3 praise his father's character
+R7: +3 tell him to keep his ideals | +3 give him the credit
+R8: +4 say his parents trusted him, or that he did them proud
+# maria
+R2: +3 promise to come and talk again
+R3: +3 say you'll always be by her side
+R4: +4 (no choice, you just get it)
+R5: +3 say her father must be happy
+R6: +3 praise her for finishing the job
+R7: +3 offer to help, or to check on him
+R8: +4 promise a kinder country
+# hulkenberg
+R2: +2 say the enemy looks tough | +2 ask if they're OK
+R3: +1 say you adapt well | +2 say to train harder | +2 say this is out of character
+R4: +2 say you're used to it
+R5: +3 ask about staying silent | +3 say there are friends here
+R6: +1 call the plan reckless | +2 say it can be done | +1 say to prove it | +3 say you want to see the win
+R7: say they won't fight fair | +2 praise how justice was handled | +3 call her a model knight
+R8: +2 say the fight goes on | +4 promise to lead the way | +4 trust her as a true knight
+# brigitta
+R2: +2 ask if the monster is really vicious
+R3: +1 say she's clever
+R4: +3 promise to keep visiting
+R5: +3 ? the later choice in the scene
+R6: +3 say it won't be that bad
+R7: +2 say you admire her resolve
+R8: +4 promise to reach your goals together
+# catherina
+R2: +2 wish her the same
+R3: +3 suggest saving those people too
+R4: +3 say you're happy as well
+R5: +3 say she doesn't need to ask
+R6: +3 tell her to stay calm
+R7: +3 say you did it
+R8: +4 promise to live up to it
+# alonzo
+R2: +3 agree, if you get a cut
+R3: +2 say she sounds kind
+R4: +3 say to make up for it by living well
+R5: +3 say you'll do it yourself
+R6: +3 ask if he means your bet
+R7: +3 tell him to confess everything
+R8: +4 (quest) thank him, say you rely on him
+# heismay
+R2: say it helps you understand | +1 say he's cool | +2 offer to help him fit in | +3 call it a favour
+R3: +1 suggest searching elsewhere | +2 say he won't be alone | +2 say it's no trouble | +3 say it's your business too | +2 agree it's hard | +3 say to get going
+R4: +2 say you don't mind | +1 tease him | +3 tell them to come out and explain
+R5: +1 ask if that's why he left | +2 say it's noble | +3 challenge him on giving up | +3 offer to go with him
+R6: +2 say they left the village | +3 praise the sharp thinking | +2 suggest talking to them
+R7: say a new age is coming | +2 say things can change | +3 (you just get it)
+R8: +2 ask about the burial | +4 say his son would be proud | +2 say you're honoured | +4 promise nobody dies
+# bardon
+R2: +3 say he's popular
+R3: +3 say he can protect them now
+R4: +3 say that's reassuring
+R5: +3 suggest another way
+R6: +3 say the children are scared
+R7: +4 say nothing bad happened
+R8: +3 say the job suits him
+# junah
+R2: +1 ask what she's buying | +1 ask why the kindness | +2 encourage her to perform
+R3: +1 say to ignore it | +3 say there's no contest
+R4: +3 say you'll stay with her
+R5: say you make your own future | +2 say the crowd is waiting | +1 ask if she's OK
+R6: +1 ask if it was her | +3 call her charming
+R7: +2 promise to save her | +2 ask for more detail | +3 ask for a song
+R8: +1 say she shows promise | +4 say she gives people hope | +4 make the promise together
+# eupha
+R2: +1 say it happens a lot | +2 say you won't leave her | +3 accept eagerly
+R3: +2 ask to learn too | +3 respect her beliefs
+R4: +4 suggest investigating together | +3 say to go and help now
+R5: +2 ask how she's holding up | +3 suggest a way to rouse them | +3 say act, don't overthink | +3 offer to help directly
+R6: suggest sneaking in | +1 suggest going to look | +2 say to get ready
+R7: ask her to talk about herself | +3 say yes, they did
+R8: +2 ask what she needs | +1 agree, with a but | +1 say you understand | +1 ask how she knew | +4 wish for a long future together
+# basilio
+R2: +3 say you want the treats
+R3: +3 ask for seconds | +1 say it must be hard | +1 suggest going back to see him
+R4: +3 say he wouldn't be upset
+R5: +1 question helping with a killing
+R6: warn that waiting makes it worse | +2 say you'll hunt him | +1 say to stay confident | +2 say it's obvious | +2 say they hoped for it too
+R7: +1 say it's a great idea | +1 say nothing changes | +2 ask what's next
+R8: say he already knows | +4 promise to finish what was promised | +2 say he was a good man | +4 swear you'll do it

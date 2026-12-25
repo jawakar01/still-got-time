@@ -1,0 +1,230 @@
+; One block per character. "R3" is the scene that takes you TO rank 3.
+; Answers are paraphrased on purpose: pick the option that means this.
+; Kenji has points because his source lists them. Points for everyone else are still needed.
+# kenji
+source: https://www.rpgsite.net/guide/15317-persona-3-reload-kenji-tomochika-magician-social-link-choices-guide
+R2: +1 deny it, or say it's a secret | +1 agree, or say you like them all
+R3: +3 ask if he means life | +1 wish him luck
+R4: +3 wish him luck
+R5: +3 agree, vaguely
+R6: +3 say you already have plans
+R7: +1 ask what happened | +1 guess the magazine | +1 congratulate him
+R8: +3 ask if he's in trouble | +1 tell him to go with her, or talk it out
+R9: +3 offer to handle it yourself
+R10: +3 offer to find him a girlfriend
+# fuuka
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: agree willingly | confirm it casually
+R3: say to start small | say to take it gradually
+R4: say she works hard | deny the criticism
+R5: praise her work | say you're glad to help | ask for more later
+R6: agree wholeheartedly | encourage her attitude
+R7: call it unfair
+R8: tell her to believe in herself | blame personality | say you never considered it | dismiss it | see her back at the dorm
+R9: romance: say you love her. Friends: promise lasting friendship
+R10: promise to be there | say you love her
+# mitsuru
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: ask if it's her first time | ask if she knows how to eat it
+R3: tell her to try it | ask if she's happy | say she seems anxious
+R4: ask what happened | say it's for love
+R5: say you enjoy it | ask if it doesn't suit her | suggest a ride
+R6: offer to help find something | say you didn't know | promise to act
+R7: say you don't mind
+R8: let her vent | say it's not like her | refuse to belittle her father | stay firm
+R9: say it made you happy | romance: say you love her. Friends: apologise, stay friends
+R10: say you'll try
+# hidetoshi
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: say it sounds ridiculous
+R3: ask what happened | say there's no need to fight
+R4: compliment the hard work
+R5: say they're the worst
+R6: say you just came here
+R7: say it's too harsh
+R8: deny it was you
+R9: tell him not to blame himself | say realising it matters
+R10: tell him he's great
+# bunkichi
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: give your name | say thanks
+R3: ask what they need | offer to help
+R4: say you should go too | say you're worried
+R5: say not to worry | tell them to cheer up
+R6: ask them not to fight
+R7: ask what happened | say it's great | any
+R8: say a petitioner, or a fan | agree to go now
+R9: ask what the letter says | ask why a letter
+R10: ask why
+# yukari
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: say pink is cute | say that's mean
+R3: any
+R4: ask if she's OK
+R5: apologise
+R6: say anytime | say you wouldn't mind
+R7: say it sounds good | suggest just the two of you
+R8: agree
+R9: stay silent | romance: say you love her. Friends: call her a precious friend
+R10: any
+# kazushi
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: tell him to toughen up
+R3: ask if he'll be OK | ask if it'll heal
+R4: say that really sucks
+R5: ask if he's been to hospital | offer your shoulder
+R6: tell him to show some guts | ask why he'd go that far | ask about his knee
+R7: ask how the knee is | say he has to be tougher
+R8: stay silent
+R9: say you don't mind
+R10: ask about the big meet | say he's got this
+# chihiro
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: say not to worry | say classics, or manga | say you're having fun
+R3: say they have no shame | agree
+R4: say you're there for her
+R5: say you're all ears | say she's clearly in love | say you're happy to help | suggest holding hands
+R6: ask if it's good | ask what she means
+R7: call it a misunderstanding | say you have to act
+R8: say you know the truth
+R9: say she'll help | say to tell them herself | ask what's got into her | say you feel the same, or that you like working together
+R10: thank her
+# maya
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: agree | say sunshine is overrated
+R3: act surprised | ask if she dislikes her job
+R4: suggest planning a wedding
+R5: ask who Mr. E is | ask if he's a drunken master
+R6: ask which one
+R7: say well, yes | ask what she means | tell her to calm down
+R8: ask her to tell you | ask what he's like
+R9: say no way | ask her plans | say it changes nothing
+R10: say no worries | ask if that's why she's sorry | say you'll miss her
+# keisuke
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: any
+R3: say he has talent
+R4: ask if he's quitting the contest | say he's just giving up
+R5: say to tell his dad
+R6: say it's his choice
+R7: ask if he wants to be a doctor
+R8: say he's fine
+R9: tell him he can't go
+R10: say you understand | say not at all
+# yuko
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: ask what happened | say it's not his fault | agree it's true
+R3: say not to worry | say you're honoured
+R4: agree
+R5: credit her teaching | trust her decision
+R6: say they've got this | say believing is enough
+R7: ask if she's relieved | say let's do it
+R8: say a boy or a girl
+R9: ask what she means by instructor | romance: say love. Friends: say close friend
+R10: ask if it's important | say yeah | ask what it means
+# maiko
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: agree, and go together
+R3: say they'll come
+R4: say you're happy about it
+R5: say that's terrible | say she'd never do that
+R6: tell her to relax | say that's enough
+R7: any
+R8: say you like hamburgers | call her a good kid | say her dad
+R9: promise to stay friends
+R10: say she'll manage it | agree
+# bebe
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: agree to go, or ask about sweets | agree completely
+R3: say you'll improve, or say thanks | suggest buying a kimono
+R4: ask if he's OK
+R5: agree | tell him to stay in Japan
+R6: tell him to take a break | say let's do it | say you've got his back
+R7: say it's a great idea
+R8: say he'll definitely agree
+R9: ask if he misses home
+R10: ask what he thinks, or praise it | wish him luck, or say you'll wait
+# tanaka
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: call it a placebo | act amazed
+R3: admit it, a little
+R4: say you definitely have
+R5: ask whose face it is | say it's the money
+R6: say it sounds fun
+R7: say sort of | pick the organic one
+R8: ask why he'd say that
+R9: ask if he'll donate
+R10: any
+# mutatsu
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: say it's none of his business | ask what to call him
+R3: say you have no friends
+R4: agree it might look cool
+R5: say you've got enough | refuse flatly
+R6: tell him to go home | ask if he has coworkers
+R7: tell him not to
+R8: ask if he's a father | say it's none of his business | ask if he's running away
+R9: tell him to rest, or quote a proverb | encourage him | ask why, or shrug
+R10: praise it, or say what's missing
+# mamoru
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: say that's a lot of pressure | say it's you
+R3: ask who it's for | any
+R4: ask what he's doing, or savour it | say that'd be amazing | agree it probably would
+R5: ask if he's OK | offer to go back with him
+R6: say it's fine
+R7: say it's no trouble | say it's tough, or push him | tell him not to quit
+R8: tell him to act | tell him not to stress
+R9: ask if he won | congratulate him | ask what's next | thank him
+R10: ask if he leaves today
+# nozomi
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: agree casually
+R3: say the Gourmet King
+R4: ask if he's unwell
+R5: say he's right
+R6: ask if he's ill
+R7: ask if the world's ending
+R8: say he's not that
+R9: any
+R10: tell him to be himself | say nobody can replace him
+# akinari
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: act surprised | admit he has a point
+R3: say you can't answer that | tell him to talk less
+R4: agree that's likely | say you quit when you're bored
+R5: tell him to listen to his body
+R6: say that sounds fine | call it interesting
+R7: say it sounds gloomy
+R8: say there's no rush | ask why he stopped
+R9: ask if the story's finished
+R10: any
+# aigis
+source: https://inverse.com/gaming/persona-3-reload-social-links-guide-all-answers
+R1: any
+R2: say you like it here
+R3: say that's not true
+R4: agree
+R5: say she may be right
+R6: deny it, or call it a misunderstanding
+R7: any
+R8: say you're doing it now | say love, or friendship
+R9: agree with her | romance: say you love her too. Friends: turn her down gently
+R10: any
