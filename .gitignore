@@ -18,3 +18,6 @@ src-tauri/gen
 # only for this computer
 PROMPT.txt
 .claude
+
+# Built apps
+/downloads/
