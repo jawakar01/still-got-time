@@ -17,6 +17,10 @@
 [data-game=metaphor]{--page:#14494a;--on:#fff;--panel:#0b1416;--ink:#f7f4ee;--dim:#b9ccca;--line:#33494a;--soft:#22393b;--pop:#f7f4ee;--onpop:#0b1416;--hit:#cf1040;--onhit:#fff;--bad:#ff8aa3;--ring:#7ff0e0;
   --next:#f7f4ee;--nink:#0b1416;--ndim:#4a5a5a;--go:#cf1040;--ongo:#fff;--head:Play,serif;--body:Spectral,Georgia,serif;--btn:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
 
+/* How much of the game is over, from 0 to 1. Registered so it can glide to a new value. */
+@property --gone{syntax:"<number>";inherits:true;initial-value:0}
+html{transition:--gone 900ms cubic-bezier(.22,1,.36,1)}
+
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;color-scheme:dark;background:var(--page);scrollbar-color:var(--on) transparent}
 body{margin:0;color:var(--on);font:17px/1.5 var(--body);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
@@ -30,17 +34,21 @@ p{margin:8px 0;text-wrap:pretty;max-width:68ch}small{display:block;font-size:14.
 
 button,select,input{font:inherit;color:inherit;min-height:48px;padding:8px 18px;border:0;border-radius:0;background:var(--soft)}
 button{font-weight:700;cursor:pointer;clip-path:var(--btn);transition:transform 140ms cubic-bezier(.23,1,.32,1),background-color 140ms,color 140ms}
+[data-game=p5r] button{transition:transform 140ms cubic-bezier(.23,1,.32,1),rotate 180ms cubic-bezier(.2,1.5,.4,1),scale 180ms cubic-bezier(.2,1.5,.4,1),clip-path 180ms cubic-bezier(.2,1,.4,1),background-color 90ms,color 90ms}
+[data-game=p3r] button{transition:transform 140ms cubic-bezier(.23,1,.32,1),translate 320ms cubic-bezier(.16,1,.3,1),background-color 220ms,color 220ms}
 button:active:not(:disabled){transform:scale(.97)}button:disabled{opacity:.38;cursor:default}
 select,input{border:2px solid var(--dim);background:var(--panel);color:var(--ink)}
 :focus{outline:none}:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 button:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--ring),inset 0 0 0 5px var(--panel)}
 .go,.on{background:var(--go);color:var(--ongo)}.big{min-height:58px;font-size:19px;padding:10px 28px}
 .quiet{background:none;clip-path:none;text-decoration:underline;text-underline-offset:4px;padding:8px 4px}.danger{background:var(--bad);color:#0a0a0a}
-@media(hover:hover){button:hover:not(:disabled,.name,.quiet,.games *){background:var(--pop);color:var(--onpop)}}
+@media(hover:hover){button:hover:not(:disabled,.name,.quiet,.games *){background:var(--pop);color:var(--onpop)}
+  [data-game=p5r] button:hover:not(:disabled,.name,.quiet,.games *,.main *){rotate:-1.6deg;scale:1.04;clip-path:polygon(6px 0,calc(100% - 5px) 6px,100% calc(100% - 4px),0 100%)}
+  [data-game=p3r] button:hover:not(:disabled,.name,.quiet,.games *,.step *){translate:7px 0}}
 
 /* The three games. Each tab always wears its own game's look. */
 .games{display:grid;grid-template-columns:repeat(3,1fr);max-width:1320px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 12px 0;align-items:end}
-.games button{min-height:52px;padding:6px 4px;line-height:1.05;white-space:nowrap;transition:transform 200ms cubic-bezier(.23,1,.32,1)}
+.games button{min-height:52px;padding:6px 4px;line-height:1.05;white-space:nowrap;transition:transform 260ms cubic-bezier(.2,1.4,.4,1)}
 .games button span{display:inline-block}
 .games .g-p5r{font:400 clamp(17px,5vw,26px) Anton;text-transform:uppercase;background:#0a0a0a;color:#fff;clip-path:polygon(0 12%,96% 0,100% 88%,3% 100%)}
 .games .g-p5r span{transform:rotate(-3deg);background:#d90011;color:#fff;padding:1px 9px 2px}
@@ -49,8 +57,10 @@ button:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--ring),inset 0
 .games button:not([aria-current]){transform:scale(.93)}.games button:not([aria-current]):hover{transform:none}
 .games [aria-current]{min-height:62px}.games .g-p5r[aria-current]{background:#fff}.games .g-p3r[aria-current]{background:#fff;color:#0a3bd0}.games .g-metaphor[aria-current]{background:#f7f4ee;color:#cf1040}
 
-.main{position:fixed;inset:auto 0 0;z-index:5;display:flex;background:var(--panel);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-.main button{flex:1;padding:4px 2px;font-size:15px;background:none;color:var(--ink);white-space:nowrap}.main button:not(.on){clip-path:none}[data-game=p3r] .main button{font-size:13.5px}.main .on{background:var(--go);color:var(--ongo)}
+.main{position:fixed;inset:auto 0 0;z-index:5;display:flex;overflow:hidden;background:var(--panel);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.main button{flex:1;padding:4px 2px;font-size:15px;background:none;color:var(--ink);white-space:nowrap}.main button:not(.on){clip-path:none}[data-game=p3r] .main button{font-size:13.5px}
+.main button{position:relative;isolation:isolate}.main button.on,.main button.on:hover{background:none;color:var(--ongo);clip-path:none}.main .on:focus-visible{box-shadow:none;outline:3px solid var(--ring);outline-offset:-3px}
+.pill{position:absolute;inset:0;z-index:-1;background:var(--go);clip-path:var(--btn)}
 main{padding:14px 16px calc(116px + env(safe-area-inset-bottom));max-width:1320px;margin:auto}
 .narrow{max-width:660px;margin:auto}main .narrow>h1,.planhead h1,main.narrow>h1{margin:12px 0}
 
@@ -81,11 +91,15 @@ main{padding:14px 16px calc(116px + env(safe-area-inset-bottom));max-width:1320p
 .line{font:400 clamp(28px,8vw,46px)/1.15 var(--head);margin:14px 0 22px}.hang .act button{flex:1 1 180px}
 .board>section{display:none}.show-today .p-today,.show-people .p-people,.show-plan .p-plan{display:block}
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--page)}.bg i{position:absolute;display:block}
-.wipe{position:fixed;inset:0;z-index:50;pointer-events:none}
+.leaving{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+/* The full-screen change between games, and the strip when someone ranks up. */
+.wipe,.cheer{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}.wipe>i{position:absolute;display:block}
+.wipe>b{position:absolute;inset:0;display:grid;place-items:center;font-weight:400;color:#fff;font-size:clamp(40px,13.5vw,170px);line-height:1;white-space:nowrap}.wipe>b>span{display:block}
+.cheer{display:grid;align-items:center}.cheer>div{display:flex;flex-direction:column;align-items:center;padding:26px 20px;margin:0 -40px}.cheer b{font:400 clamp(58px,17vw,130px)/1 var(--head)}.cheer span{font-weight:700;font-size:20px}
 
 /* ---------- Persona 5: a wall of cut-out letters. Only red, black and white. */
 /* The black corner grows as the year runs out. */
-[data-game=p5r] .bg i:nth-child(1){inset:0;background:#0a0a0a;clip-path:polygon(100% calc(62% - var(--gone)*52%),64% calc(78% - var(--gone)*48%),71% calc(80% - var(--gone)*46%),0 calc(112% - var(--gone)*40%),0 100%,100% 100%)}
+[data-game=p5r] .bg i:nth-child(1){inset:0 -5% -5% -5%;background:#0a0a0a;clip-path:polygon(100% calc(62% - var(--gone)*52%),64% calc(78% - var(--gone)*48%),71% calc(80% - var(--gone)*46%),0 calc(112% - var(--gone)*40%),0 100%,100% 100%)}
 [data-game=p5r] .bg i:nth-child(2){width:560px;height:560px;top:-70px;right:-90px;transform:rotate(180deg);background:#0a0a0a;-webkit-mask:url(art/dots.svg) center/100% 100%;mask:url(art/dots.svg) center/100% 100%}
 .cut{display:inline-block;white-space:nowrap;margin:0 .16em .12em 0}.cut i{display:inline-block;font-style:normal;text-transform:uppercase;line-height:1;padding:.07em .1em .09em;margin-right:-.015em;background:#0a0a0a;color:#fff}
 .cut .c1{background:#fff;color:#0a0a0a;transform:rotate(-5deg)}.cut .c2{font-family:Bowlby;font-size:.8em;transform:rotate(4deg) translateY(-.05em)}.cut .c3{background:#fff;color:#d90011;transform:translateY(.07em) rotate(3deg)}
@@ -106,15 +120,22 @@ main{padding:14px 16px calc(116px + env(safe-area-inset-bottom));max-width:1320p
 [data-game=p5r] .cutline{width:7px;height:.78em;background:#d90011;transform:skewX(-18deg);margin:0 .12em 0 .08em}
 [data-game=p5r] .ghost{display:none}[data-game=p5r] .wd{font:400 22px Anton;text-transform:uppercase;display:flex;gap:8px;margin-top:4px}[data-game=p5r] .wd b{font-weight:400;background:#fff;color:#0a0a0a;padding:0 9px;transform:rotate(2deg)}
 [data-game=p5r] .left{position:absolute;right:-6px;top:4px;background:#d90011;font:400 18px Anton;text-transform:uppercase;padding:3px 11px;transform:rotate(9deg);border:3px solid #fff}
-.w-p5r{background:#0a0a0a}
+[data-game=p5r] .bg i:nth-child(1){animation:p5-corner 7s ease-in-out infinite alternate;transform-origin:100% 100%}[data-game=p5r] .bg i:nth-child(2){animation:p5-dots 9s ease-in-out infinite alternate}
+@keyframes p5-corner{to{transform:scale(1.07) rotate(-1.6deg)}}@keyframes p5-dots{to{translate:-26px 22px;scale:1.1}}
+/* Cut paper that never sits quite still, a few frames a second like stop motion. */
+[data-game=p5r] .date::before{animation:p5-paper 1.5s infinite}[data-game=p5r] :is(.next,.say)::before{animation:p5-sheet 1.8s infinite}
+@keyframes p5-paper{0%,33%{transform:none}34%,66%{transform:rotate(1.1deg) scale(1.012)}67%,to{transform:rotate(-.9deg)}}@keyframes p5-sheet{0%,33%{transform:none}34%,66%{transform:rotate(.35deg)}67%,to{transform:rotate(-.3deg) translateX(2px)}}
+.w-p5r>i{inset:-6% -34%;clip-path:polygon(7% 0,100% 0,95% 14%,99% 27%,93% 45%,98% 61%,94% 80%,99% 100%,3% 100%,8% 83%,2% 66%,7% 49%,1% 30%,6% 15%)}.w-p5r>i:nth-child(1){background:#fff}.w-p5r>i:nth-child(2){background:#d90011}.w-p5r>i:nth-child(3){background:#0a0a0a}
+.w-p5r>b{font-family:Anton;font-size:clamp(38px,12.2vw,150px);transform:rotate(-6deg)}
+.c-p5r>div{background:#0a0a0a;color:#fff;border:solid #fff;border-width:9px 0;transform:rotate(-7deg);font-family:Anton;text-transform:uppercase}.c-p5r span{font-weight:400}
 
 /* ---------- Persona 3: under the sea. The water rises as the year runs out. */
 [data-game=p3r] .bg{background:linear-gradient(#1467f5,#0a55e6 60%)}
-[data-game=p3r] .bg i:nth-child(1){left:0;right:0;bottom:0;top:calc(76% - var(--gone)*70%);background:linear-gradient(#0a38c4,#05137a 55%,#030a4a)}
-[data-game=p3r] .bg i:nth-child(1)::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:46px;background:#0a38c4;-webkit-mask:url(art/wave.svg) 0 0/1100px 100%;mask:url(art/wave.svg) 0 0/1100px 100%}
-[data-game=p3r] .bg i:nth-child(1)::after{content:"";position:absolute;left:0;right:0;bottom:calc(100% + 6px);height:46px;background:#5fe3ff;opacity:.4;z-index:-1;-webkit-mask:url(art/wave.svg) 300px 0/1500px 100%;mask:url(art/wave.svg) 300px 0/1500px 100%}
+[data-game=p3r] .bg i:nth-child(1){left:0;right:0;top:6%;height:112%;transform:translateY(calc((1 - var(--gone))*70vh));background:linear-gradient(#0a38c4,#05137a 55%,#030a4a)}
+[data-game=p3r] .bg i:nth-child(1)::before{content:"";position:absolute;left:-1100px;right:0;bottom:calc(100% - 1px);height:46px;background:#0a38c4;-webkit-mask:url(art/wave.svg) 0 0/1100px 100%;mask:url(art/wave.svg) 0 0/1100px 100%}
+[data-game=p3r] .bg i:nth-child(1)::after{content:"";position:absolute;left:0;right:-1500px;bottom:calc(100% + 6px);height:46px;background:#5fe3ff;opacity:.4;z-index:-1;-webkit-mask:url(art/wave.svg) 300px 0/1500px 100%;mask:url(art/wave.svg) 300px 0/1500px 100%}
 [data-game=p3r] .bg i:nth-child(2){width:46vw;height:130vh;right:4vw;top:-10vh;background:#fff;opacity:.06;transform:skewX(-22deg)}
-[data-game=p3r] .bg i:nth-child(3){width:14px;height:14px;left:7%;bottom:14%;border:2px solid #5fe3ff;border-radius:50%;opacity:.7;box-shadow:34px -92px 0 -3px #5fe3ff,12px -210px 0 -4px #fff,80vw -120px 0 -2px #5fe3ff,74vw -300px 0 -4px #fff,77vw -40px 0 -5px #fff}
+[data-game=p3r] .bg i:nth-child(3){width:14px;height:14px;left:7%;bottom:-20px;border:2px solid #5fe3ff;border-radius:50%;opacity:.7;box-shadow:34px -92px 0 -3px #5fe3ff,12px -210px 0 -4px #fff,80vw -120px 0 -2px #5fe3ff,74vw -300px 0 -4px #fff,77vw -40px 0 -5px #fff}
 [data-game=p3r] :is(h1,h2,h3,.num,.line){font-style:italic;letter-spacing:-.035em}
 [data-game=p3r] :is(.card,.p-people,.p-plan){clip-path:polygon(0 0,100% 0,100% calc(100% - 44px),calc(100% - 44px) 100%,0 100%);padding-bottom:38px}
 [data-game=p3r] :is(.planhead h2,.p-people>h2,.card>h2){color:#5fe3ff}[data-game=p3r] .hang .planhead h2{color:#fff}
@@ -129,7 +150,16 @@ main{padding:14px 16px calc(116px + env(safe-area-inset-bottom));max-width:1320p
 [data-game=p3r] .m{font-size:.6em}[data-game=p3r] .cutline{width:.09em;height:.8em;background:#5fe3ff;transform:skewX(-20deg) translateY(.08em);margin:0 .1em 0 .13em}
 [data-game=p3r] .wd{position:relative;display:inline-flex;gap:12px;align-items:center;background:#04104f;padding:4px 26px 4px 22px;clip-path:polygon(16px 0,100% 0,calc(100% - 12px) 100%,0 100%);margin-top:6px}[data-game=p3r] .wd span{color:#5fe3ff;font-weight:700}
 [data-game=p3r] .left{margin:6px 8px 0 auto}
-.w-p3r{background:linear-gradient(#1467f5,#0a38c4 30%,#05137a)}.w-p3r::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:60px;background:#1467f5;-webkit-mask:url(art/wave.svg) 0 0/900px 100%;mask:url(art/wave.svg) 0 0/900px 100%}
+/* The sea keeps moving: two waves drift opposite ways, light sways, bubbles rise. */
+[data-game=p3r] .bg i:nth-child(1)::before{animation:p3-drift 16s linear infinite}[data-game=p3r] .bg i:nth-child(1)::after{animation:p3-back 23s linear infinite}
+@keyframes p3-drift{to{transform:translateX(1100px)}}@keyframes p3-back{to{transform:translateX(-1500px)}}
+[data-game=p3r] .bg i:nth-child(2){animation:p3-light 11s ease-in-out infinite alternate}@keyframes p3-light{to{translate:-16vw 0}}
+[data-game=p3r] .bg i:nth-child(3){animation:p3-rise 19s linear infinite}@keyframes p3-rise{0%{translate:0 0}25%{translate:14px -40vh}50%{translate:-8px -80vh}75%{translate:12px -120vh}to{translate:0 calc(-160vh - 320px)}}
+.w-p3r>i{left:0;right:0;top:-6%;bottom:-6%}.w-p3r>i:nth-child(1){background:#5fe3ff}.w-p3r>i:nth-child(2){background:linear-gradient(#1467f5,#0a38c4 45%,#05137a)}
+.w-p3r>i::before,.w-p3r>i::after{content:"";position:absolute;left:-900px;right:0;height:64px;background:inherit;-webkit-mask:url(art/wave.svg) 0 0/900px 100%;mask:url(art/wave.svg) 0 0/900px 100%;animation:p3-swell 1.5s linear infinite}
+.w-p3r>i::before{bottom:calc(100% - 1px)}.w-p3r>i::after{top:calc(100% - 1px);scale:1 -1}.w-p3r>i:nth-child(2)::before{background:#1467f5}.w-p3r>i:nth-child(2)::after{background:#05137a}@keyframes p3-swell{to{transform:translateX(900px)}}
+.w-p3r>b{font-family:MontHeavy;font-style:italic;letter-spacing:-.05em}
+.c-p3r>div{background:#fff;color:#0a3bd0;clip-path:polygon(0 18px,100% 0,100% calc(100% - 18px),0 100%);border-bottom:12px solid #e60f2d}.c-p3r b{font-style:italic;letter-spacing:-.05em}
 
 /* ---------- Metaphor: a painter's working sketch. The bright arc is the time already spent. */
 [data-game=metaphor] .bg{background:linear-gradient(115deg,#1d6463,#14494a 45%,#0c2c30)}
@@ -150,11 +180,17 @@ main{padding:14px 16px calc(116px + env(safe-area-inset-bottom));max-width:1320p
 [data-game=metaphor] .num{font-size:clamp(96px,27vw,122px);letter-spacing:-.04em;display:flex;align-items:flex-end;color:#fff}
 [data-game=metaphor] .m{font-size:.42em;padding-bottom:.72em}[data-game=metaphor] .cutline{width:2px;height:.95em;background:#fff;transform:rotate(18deg);margin:0 .12em 0 .16em}
 [data-game=metaphor] .wd{background:#f7f4ee;color:#0b1416;font-weight:700;padding:1px 26px 2px 18px;clip-path:var(--btn);margin-top:8px}[data-game=metaphor] .left{margin-top:4px}
-.w-metaphor{background:#cf1040}
+/* The drafting circle turns very slowly and the paint seems to breathe. */
+[data-game=metaphor] .bg i:nth-child(3){animation:m-turn 200s linear infinite}@keyframes m-turn{to{rotate:360deg}}
+[data-game=metaphor] .bg i:nth-child(-n+2){animation:m-breathe 12s ease-in-out infinite alternate}[data-game=metaphor] .bg i:nth-child(2){animation-duration:17s}@keyframes m-breathe{to{scale:1.07;rotate:3deg}}
+.w-metaphor>i{left:-16%;width:195%;height:25%;rotate:-3deg;background:#cf1040;-webkit-mask:url(art/brush.svg) 0 0/100% 100%;mask:url(art/brush.svg) 0 0/100% 100%}.w-metaphor>i:nth-child(even){left:auto;right:-16%;transform:scaleX(-1)}
+.w-metaphor>i:nth-child(1){top:-16%}.w-metaphor>i:nth-child(2){top:1%;background:#b90c37}.w-metaphor>i:nth-child(3){top:18%}.w-metaphor>i:nth-child(4){top:35%;background:#c30e3b}.w-metaphor>i:nth-child(5){top:52%;background:#b90c37}.w-metaphor>i:nth-child(6){top:69%}.w-metaphor>i:nth-child(7){top:86%;height:32%;background:#b90c37}
+.w-metaphor>b{font-family:Play;letter-spacing:-.02em}
+.c-metaphor>div{position:relative;isolation:isolate;color:#fff;rotate:-3deg;padding:44px 20px}.c-metaphor>div::before{content:"";position:absolute;inset:0 -30% 0 0;z-index:-1;background:#cf1040;-webkit-mask:url(art/brush.svg) 0 0/100% 100%;mask:url(art/brush.svg) 0 0/100% 100%}
 
 @media(min-width:900px){
   main{padding-bottom:56px}.games{justify-content:start;grid-template-columns:repeat(3,230px);padding-top:18px;padding-left:16px}
-  .main{position:static;max-width:1320px;margin:14px auto 0;background:none;gap:6px;padding:0 16px}.main button{flex:none;padding:8px 22px;color:var(--on)}.main .on{background:var(--panel);color:var(--ink)}.main .people,.main .plan,.narrowonly{display:none}
+  .main{position:static;max-width:1320px;margin:14px auto 0;background:none;overflow:visible;gap:6px;padding:0 16px}.main button{flex:none;padding:8px 22px;color:var(--on)}.main button.on,.main button.on:hover{color:var(--ink)}.pill{background:var(--panel)}.main .people,.main .plan,.narrowonly{display:none}
   .board{display:grid;grid-template-columns:minmax(400px,5fr) 7fr;gap:24px;align-items:start}.board>section{display:block!important;margin:0}.p-today{grid-column:1/-1}
   .hero{display:grid;grid-template-columns:360px 1fr;gap:56px;align-items:center;padding:10px 0 18px}.next .act button{flex:0 1 auto}.next{max-width:760px}
 }

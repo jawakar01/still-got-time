@@ -1,5 +1,6 @@
 import { plan, advance, parseAnswers, targetOf, deadlineOf, weekday, addDays, type Answers, type Link, type Miss, type Plan, type Save, type Step } from "./planner.ts";
 import { games, blank, empty, restore, monthsOf, daysOf, daysLeft, rankOf, type State } from "./state.ts";
+import * as motion from "./motion.ts";
 
 type Tab = "today" | "people" | "plan" | "answers" | "settings";
 const KEY = "still-got-time";
@@ -26,7 +27,15 @@ const label = (l: Link) => hidden(l) ? `Hidden person (${l.arcana})` : l.name;
 
 function store() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* storage is full or off: the app still works until it closes */ } }
 let due = 0;
-const replan = () => { clearTimeout(due); due = 0; P = ready() ? plan(G(), S()) : null; };
+/** Plans already made, so Undo and switching games don't work them out again. */
+const plans = new Map<string, Plan>(), planKey = () => G().id + JSON.stringify(S());
+const keepPlan = (p: Plan) => { plans.set(planKey(), p); if (plans.size > 120) plans.delete(plans.keys().next().value!); return p; };
+const replan = () => { clearTimeout(due); due = 0; P = ready() ? plans.get(planKey()) ?? keepPlan(plan(G(), S())) : null; };
+type Next = { save: Save; plan: Plan };
+/** The helper works out both answers to "what now?" ahead of time. Without it, or if the tap comes first, the app does it on the spot. */
+let helper: Worker | null = null, asked = "", next: { key: string; followed: Next; other: Next } | null = null;
+try { helper = new Worker("ahead.js"); helper.onmessage = e => { next = e.data; asked = ""; lookAhead(); }; helper.onerror = () => { helper = null; }; } catch { helper = null; }
+function lookAhead() { if (!helper || asked || due || !P || P.steps.length < 2) return; const key = planKey(); if (next?.key === key) return; asked = key; helper.postMessage({ key, game: G(), save: S(), plan: P }); }
 /** Planning can take most of a second on a phone, so buttons respond first and quick taps share one new plan. */
 const replanSoon = () => { clearTimeout(due); due = window.setTimeout(() => { replan(); draw(); }, 150); };
 /** Every change to someone's progress goes through here, so Undo always works. */
@@ -62,8 +71,8 @@ function calendar(s: Save): string {
     <div class="wd" aria-hidden="true">${wd ? `<b>${wd}</b>` : ""}<span>${s.slot === "day" ? "Daytime" : "Evening"}</span></div><p class="left" aria-hidden="true">${left} ${left === 1 ? "day" : "days"} left</p></section>`;
 }
 /** Persona 5's look: every letter cut from a different page. Screen readers get the plain words. */
-function big(text: string): string {
-  if (G().id !== "p5r") return esc(text);
+function big(text: string, look = G().id): string {
+  if (look !== "p5r") return esc(text);
   let k = text.length;
   return `<span class="sr">${esc(text)}</span><span aria-hidden="true">${text.split(" ").map(w => `<span class="cut">${[...w].map(ch => { k = (k * 7 + ch.charCodeAt(0)) % 997; return `<i class="c${k % 8}">${esc(ch)}</i>`; }).join("")}</span>`).join(" ")}</span>`;
 }
@@ -95,7 +104,7 @@ function today(p: Plan): string {
       ${x.kind === "buffer" ? `<p class="small">Time set aside for dungeons. If you don't need it, see a friend instead.</p>` : ""}
       ${x.kind === "link" ? button("hangout", "I'm meeting them now", "", { id: x.id }) : ""}
       <div class="act">${button("done", "Done, next slot", "go", {}, p.steps.length < 2)}${button("skip", "I did something else", "", {}, p.steps.length < 2)}</div>`}</div>
-    ${button("undo", "Undo", "quiet", {}, !history.length)}</section></div>`;
+    ${button("undo", "Undo", "quiet undo", {}, !history.length)}</section></div>`;
 }
 
 function waiting(l: Link, r: number, s: Save): string {
@@ -177,21 +186,25 @@ function settings(): string {
       <p>Dates and free time come from the Megami Tensei Wiki. Requirements and answers are checked against RPG Site, with Inverse and ClutchPoints. A plan is an estimate, not the game's own maths.</p><p>The looks are my own tribute to each game's menus, drawn from scratch. Fonts: Anton, Bowlby One, Barlow, Montserrat, Playfair Display SC and Spectral, under the SIL Open Font License.</p></section></div>`;
 }
 
+const ORDER = ["setup", "today", "people", "plan", "answers", "settings", "hangout"];
 const TABS: [Tab, string][] = [["today", "Today"], ["people", "People"], ["plan", "Plan"], ["answers", "Answers"], ["settings", "Settings"]];
 let shown = "";
 function draw() {
+  const was = motion.before();
   const f = document.activeElement as HTMLElement | null, d = f?.dataset, back = d?.a ? `[data-a="${d.a}"]${d.id ? `[data-id="${CSS.escape(d.id)}"]` : ""}${d.n ? `[data-n="${d.n}"]` : ""}` : d?.c ? `[data-c="${d.c}"]` : "";
   const g = G(), root = document.documentElement, all = daysLeft(g, g.start), where = `${g.id} ${hangout ? "hangout" : ready() ? tab : "setup"}`, y = scrollY;
   root.dataset.game = g.id; root.style.setProperty("--gone", (1 - daysLeft(g, S().date) / all).toFixed(3));
   if (hangout && P) app.innerHTML = hangoutView();
   else if (P) {
-    const nav = `<nav class="main" aria-label="Main">${TABS.map(([t, n]) => `<button data-a="tab" data-id="${t}" class="${t} ${t === tab ? "on" : ""}" ${t === tab ? `aria-current="page"` : ""}>${n}</button>`).join("")}</nav>`;
+    const nav = `<nav class="main" aria-label="Main">${TABS.map(([t, n]) => `<button data-a="tab" data-id="${t}" class="${t} ${t === tab ? "on" : ""}" ${t === tab ? `aria-current="page"` : ""}>${t === tab ? `<i class="pill"></i>` : ""}${n}</button>`).join("")}</nav>`;
     const main = tab === "answers" ? answersView() : tab === "settings" ? settings()
       : `<div class="board show-${tab}"><section class="p-today">${today(P)}</section><section class="p-people">${people(P)}</section><section class="p-plan">${planView(P)}</section></div>`;
     app.innerHTML = `${gameTabs()}${nav}<main>${main}</main>`;
   } else app.innerHTML = gameTabs() + setupScreen();
   if (shown === where) { scrollTo(0, y); if (back) (document.querySelector(back) as HTMLElement | null)?.focus({ preventScroll: true }); } else scrollTo(0, 0);
-  shown = where; void keepAwake(!!hangout); if (st.answers && ready()) void loadAnswers();
+  const place = (w: string) => ORDER.indexOf(w.split(" ")[1]);
+  motion.after(was, shown !== where, place(where) < place(shown) ? -1 : 1, covered);
+  shown = where; lookAhead(); void keepAwake(!!hangout); if (st.answers && ready()) void loadAnswers();
 }
 let lock: { release(): Promise<void> } | null = null;
 async function keepAwake(on: boolean) {
@@ -209,55 +222,53 @@ const actions: Record<string, (id: string, n: number) => void> = {
   reset: () => { st.saves[st.cur] = null; drafts[st.cur] = null; confirmReset = false; history = []; replan(); store(); draw(); },
   tab: id => { tab = id as Tab; confirmReset = false; draw(); },
   slot: id => change(s => { s.slot = id as Save["slot"]; }),
-  stat: (id, n) => change(s => { s.stats[id] += n; s.sp![id] = 0; }),
-  rank: (id, n) => change(s => { s.ranks[id] = Math.max(0, rankOf(s, link(id)) + n); s.prog![id] = 0; }),
+  stat: (id, n) => { motion.bump("stat", id, n); change(s => { s.stats[id] += n; s.sp![id] = 0; }); },
+  rank: (id, n) => { motion.bump("rank", id, n); change(s => { s.ranks[id] = Math.max(0, rankOf(s, link(id)) + n); s.prog![id] = 0; }); },
   done: () => step(true), skip: () => step(false),
   undo: () => { const x = history.pop(); if (x) { const { answers, names } = st; st = { ...restore(x), answers, names }; replan(); store(); draw(); } },
-  select: id => { selected = selected === id ? "" : id; const x = selected && P?.steps.find(y => y.kind === "link" && y.id === selected); if (x) month = x.date.slice(0, 7); draw(); },
+  select: id => { selected = selected === id ? "" : id; const x = selected && P?.steps.find(y => y.kind === "link" && y.id === selected); if (x) { const m = x.date.slice(0, 7); if (m !== month) motion.turn(m < month ? -1 : 1); month = m; } if (selected) motion.unfold(id); draw(); },
   days: id => { selected = id; tab = "plan"; draw(); },
   fav: id => change(s => { s.favs = s.favs?.includes(id) ? s.favs.filter(x => x !== id) : [...(s.favs ?? []), id]; }),
-  month: id => { month = id; draw(); },
+  month: id => { motion.turn(id < month ? -1 : 1); month = id; draw(); },
   answers: () => { st.answers = !st.answers; if (!st.answers) { openRanks.clear(); for (const k of Object.keys(loaded)) delete loaded[k]; } store(); draw(); },
-  who: id => { if (openRanks.has(id)) openRanks.delete(id); else openRanks.add(id); draw(); },
+  who: id => { if (openRanks.has(id)) openRanks.delete(id); else { openRanks.add(id); motion.unfold(id); } draw(); },
   open: url => openOutside(url),
   hangout: id => { hangout = { id, at: 0 }; draw(); }, leave: () => { hangout = null; draw(); },
-  prev: () => { hangout!.at--; draw(); }, nextq: () => { hangout!.at++; draw(); },
+  prev: () => { motion.question(-1); hangout!.at--; draw(); }, nextq: () => { motion.question(1); hangout!.at++; draw(); },
   ranked: id => met(id, true), norank: id => met(id, false),
   block: () => change(s => { if (!s.blocked.includes(s.date)) s.blocked = [...s.blocked, s.date].sort(); }),
   unblock: id => change(s => { s.blocked = s.blocked.filter(b => b !== id); }),
 };
 /** During setup there is no plan yet, so changes are just saved. */
 function change(f: (s: Save) => void) { if (!ready()) { f(S()); draw(); } else edit(() => f(S())); }
-function step(followed: boolean) { if (due) replan(); edit(() => { const r = advance(G(), S(), P!, followed); st.saves[st.cur] = r.save; P = r.plan; }, false); }
+function step(followed: boolean) { if (due) replan(); if (P!.steps.length < 2) return draw(); edit(() => { const r = next?.key === planKey() ? next[followed ? "followed" : "other"] : advance(G(), S(), P!, followed); st.saves[st.cur] = r.save; P = keepPlan(r.plan); }, false); }
 /** After a hangout: record what happened, use up the slot, and go back to what's next. */
 function met(id: string, up: boolean) {
   if (due) replan(); hangout = null; tab = "today"; const x = P!.steps[0];
+  if (up) void motion.cheer(G().id as "p5r", esc(label(link(id))), big(`Rank ${rankOf(S(), link(id)) + 1}`));
   if (x?.kind === "link" && x.id === id && x.up === up && P!.steps.length > 1) return step(true);
   edit(() => { const s = S(), r = rankOf(s, link(id)); if (up) { s.ranks[id] = r + 1; s.prog![id] = 0; } bankVisit(s, id); if (P!.steps.length > 1) st.saves[st.cur] = advance(G(), s, P!, false).save; });
 }
 
+/** While the finished job slides away, the step it leads to waits here. Another tap runs it at once, so quick taps are never lost. */
+let waiter: (() => void) | null = null;
+const flush = () => { const w = waiter; waiter = null; w?.(); };
 document.addEventListener("click", e => {
-  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-a]"); if (!b || b.disabled) return;
-  const act = () => actions[b.dataset.a!]?.(b.dataset.id ?? "", +(b.dataset.n ?? 0));
-  if (b.dataset.a === "game" && +b.dataset.id! !== st.cur) void changeGame(games[+b.dataset.id!].id, act, e.detail > 0); else act();
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-a]"); if (!b || b.disabled) return; flush();
+  const a = b.dataset.a!, act = () => actions[a]?.(b.dataset.id ?? "", +(b.dataset.n ?? 0));
+  // The full-screen change is skipped for keyboard users, who may be stepping through quickly.
+  if (a === "game" && +b.dataset.id! !== st.cur && e.detail > 0 && !motion.calm()) void changeGame(+b.dataset.id!, act);
+  else if (a === "done" || a === "skip" || a === "undo") { const ms = motion.clearNext(); if (!ms) return act(); const mine = waiter = act; setTimeout(() => { if (waiter === mine) flush(); }, ms); }
+  else act();
 });
-/**
- * The one big animation: a red slash, rising water or thrown paint covers the screen while the look changes underneath.
- * Skipped for keyboard users and for anyone who asked their device for less motion.
- */
-let changing = false;
-async function changeGame(id: string, act: () => void, animate: boolean) {
-  if (changing) return; if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return act();
-  changing = true; const w = document.createElement("div"); w.className = `wipe w-${id}`; document.body.append(w);
-  const [hidden, full, gone] = id === "p5r" ? ["polygon(0 0,0 0,0 0,0 0,0 100%,0 100%)", "polygon(0 0,100% 0,108% 38%,100% 52%,106% 100%,0 100%)", "polygon(100% 0,100% 0,108% 38%,100% 52%,106% 100%,100% 100%)"].map(clipPath => ({ clipPath }))
-    : id === "p3r" ? ["translateY(105%)", "translateY(0)", "translateY(-115%)"].map(transform => ({ transform })) : ["circle(0% at 82% 6%)", "circle(150% at 82% 6%)", "circle(150% at 82% 6%)"].map((clipPath, i) => ({ clipPath, opacity: i === 2 ? 0 : 1 }));
-  try {
-    await w.animate([hidden, full], { duration: 240, easing: "cubic-bezier(.77,0,.175,1)", fill: "forwards" }).finished; act();
-    await new Promise(r => requestAnimationFrame(r)); await w.animate([full, gone], { duration: 280, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" }).finished;
-  } finally { w.remove(); changing = false; }
+/** A torn black sheet, rising water or brush strokes cover the screen while the look changes underneath. */
+let covered = false;
+async function changeGame(i: number, act: () => void) {
+  if (covered) return; covered = true; const id = games[i].id as "p5r";
+  try { await motion.cover(id, big(SHORT[i], id), () => { act(); covered = false; }); } finally { covered = false; }
 }
 document.addEventListener("change", e => {
-  const t = e.target as HTMLInputElement, g = G(), whole = (lo: number, hi: number, old: number) => t.value.trim() === "" || isNaN(+t.value) ? old : Math.min(hi, Math.max(lo, Math.round(+t.value)));
+  flush(); const t = e.target as HTMLInputElement, g = G(), whole = (lo: number, hi: number, old: number) => t.value.trim() === "" || isNaN(+t.value) ? old : Math.min(hi, Math.max(lo, Math.round(+t.value)));
   switch (t.dataset.c) {
     case "names": st.names = t.checked; store(); draw(); break;
     case "answers": actions.answers("", 0); break;
