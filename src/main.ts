@@ -23,9 +23,12 @@ const hidden = (l: Link) => !!l.spoiler && !st.names && !(S().ranks[l.id] > 0);
 const label = (l: Link) => hidden(l) ? `Hidden person (${l.arcana})` : l.name;
 
 function store() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* storage is full or off: the app still works until it closes */ } }
-const replan = () => { P = st.cur === null ? null : plan(G(), S()); };
+let due = 0;
+const replan = () => { clearTimeout(due); due = 0; P = st.cur === null ? null : plan(G(), S()); };
+/** Planning can take most of a second on a phone, so buttons respond first and quick taps share one new plan. */
+const replanSoon = () => { clearTimeout(due); due = window.setTimeout(() => { replan(); draw(); }, 150); };
 /** Every change to someone's progress goes through here, so Undo always works. */
-function edit(change: () => void, thenPlan = true) { history.push(JSON.stringify(st)); if (history.length > 100) history.shift(); change(); if (thenPlan) replan(); store(); draw(); }
+function edit(change: () => void, thenPlan = true) { history.push(JSON.stringify(st)); if (history.length > 100) history.shift(); change(); if (thenPlan) replanSoon(); store(); draw(); }
 
 async function loadAnswers() {
   const id = G().id; if (loaded[id] || !st.answers) return;
@@ -217,10 +220,10 @@ const actions: Record<string, (id: string, n: number) => void> = {
 };
 /** During setup there is no plan yet, so changes are just saved. */
 function change(f: (s: Save) => void) { if (st.cur === null) { f(S()); draw(); } else edit(() => f(S())); }
-function step(followed: boolean) { edit(() => { const r = advance(G(), S(), P!, followed); st.saves[st.cur!] = r.save; P = r.plan; }, false); }
+function step(followed: boolean) { if (due) replan(); edit(() => { const r = advance(G(), S(), P!, followed); st.saves[st.cur!] = r.save; P = r.plan; }, false); }
 /** After a hangout: record what happened, use up the slot, and go back to what's next. */
 function met(id: string, up: boolean) {
-  hangout = null; tab = "today"; const x = P!.steps[0];
+  if (due) replan(); hangout = null; tab = "today"; const x = P!.steps[0];
   if (x?.kind === "link" && x.id === id && x.up === up && P!.steps.length > 1) return step(true);
   edit(() => { const s = S(), r = rankOf(s, link(id)); if (up) { s.ranks[id] = r + 1; s.prog![id] = 0; } bankVisit(s, id); if (P!.steps.length > 1) st.saves[st.cur!] = advance(G(), s, P!, false).save; });
 }
