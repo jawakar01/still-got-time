@@ -1,0 +1,10 @@
+{
+  "$schema": "https://schema.tauri.app/config/2/capability",
+  "identifier": "default",
+  "description": "The window may do one thing outside itself: open the guide pages we link to in the person's own browser.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://www.rpgsite.net/*" }, { "url": "https://inverse.com/*" }, { "url": "https://clutchpoints.com/*" }] }
+  ]
+}
