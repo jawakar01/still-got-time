@@ -1,0 +1,20 @@
+node_modules
+dist
+*.sav
+*.DAT
+*.dat
+saves/
+
+# signing keys and passwords
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# made by the build
+src-tauri/target
+src-tauri/gen
+
+# only for this computer
+PROMPT.txt
+.claude
