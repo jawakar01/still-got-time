@@ -1,6 +1,10 @@
 import { plan, advance, parseAnswers, targetOf, deadlineOf, weekday, addDays, type Answers, type Link, type Miss, type Plan, type Save, type Step } from "./planner.ts";
 import { games, blank, empty, restore, monthsOf, daysOf, daysLeft, rankOf, type State } from "./state.ts";
 import * as motion from "./motion.ts";
+import { fromCode, toCode } from "./share.ts";
+import { startCamera } from "./scan.ts";
+import type { Found } from "./saves.ts";
+import encodeQR from "qr";
 
 type Tab = "today" | "people" | "plan" | "answers" | "settings";
 const KEY = "still-got-time";
@@ -16,7 +20,13 @@ let P: Plan | null = null, history: string[] = [], openRanks = new Set<string>()
 const loaded: Record<string, Answers> = {};
 
 const app = document.getElementById("app")!;
-const G = () => games[st.cur], S = () => st.saves[st.cur] ?? (drafts[st.cur] ??= blank(G())), ready = () => !!st.saves[st.cur];
+/** Screens in front of the plan: how to begin, checking the values, sending to the phone, and scanning. */
+type Panel = { at: "start" } | { at: "form"; from: "type" | "save" | "scan"; unsure?: boolean; early?: boolean } | { at: "send" } | { at: "scan" };
+let panel: Panel | null = null, notice = "";
+const tauri = (window as any).__TAURI__, phone = /Android/.test(navigator.userAgent), pc = !!tauri && !phone;
+const G = () => games[st.cur], checking = () => panel?.at === "form";
+/** The values on screen. While someone checks new ones, their old progress stays untouched. */
+const S = () => (checking() ? null : st.saves[st.cur]) ?? (drafts[st.cur] ??= blank(G())), ready = () => !!st.saves[st.cur] && !checking();
 const esc = (s: unknown) => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const nice = (d: string) => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1]}`;
 const time = (s: string) => s === "day" ? "daytime" : "evening";
@@ -82,14 +92,49 @@ const statList = () => `<div class="stats">${G().stats.map(k => `<div class="row
 
 const SHORT = ["Persona 5", "Persona 3", "Metaphor"];
 const gameTabs = () => `<nav class="games" aria-label="Game">${games.map((g, i) => `<button data-a="game" data-id="${i}" class="g-${g.id}" aria-label="${esc(g.title)}" ${i === st.cur ? `aria-current="true"` : ""}><span>${SHORT[i]}</span></button>`).join("")}</nav>`;
+const CAN_OPEN = (g = G()) => g.id !== "metaphor";
+/** One slot in the list of saves found on this PC. */
+interface Row { saved: number; found?: Found; problem?: string }
+const slots: Record<string, { busy: boolean; rows: Row[] }> = {};
+const when = (ms: number) => new Date(ms).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+function slotList(): string {
+  const x = slots[G().id]; if (!x || (x.busy && !x.rows.length)) return `<p class="lead">Looking for your saves.</p>`;
+  if (!x.rows.length) return `<p class="lead">I couldn't find any ${esc(G().title)} saves on this PC. You can choose the file yourself.</p>`;
+  return `<p class="lead">Which one are you playing?</p><div class="slots">${x.rows.map((r, i) => { const f = r.found, no = r.problem ?? (f?.outside === "after" ? "Past the last day I can plan for." : "");
+    return `<button data-a="slotpick" data-id="${i}" class="slotrow" ${no ? "disabled" : ""}><b>${f && f.outside !== "before" ? `${nice(f.date)}, ${f.unsure ? "time not sure" : time(f.slot)}` : f ? "The first few days" : "Can't open this one"}</b>
+      <small>${f ? `Level ${f.level} · ${f.hours} ${f.hours === 1 ? "hour" : "hours"} played · ` : ""}saved ${esc(when(r.saved))}${no ? `<br>${esc(no)}` : ""}</small></button>`; }).join("")}</div>${x.busy ? `<p class="small">Still looking.</p>` : ""}`;
+}
+const fileButton = (text: string, cls = "") => `<label class="file ${cls}"><input type="file" data-c="file"><span>${esc(text)}</span></label>`;
+const note = () => notice ? `<p class="notice" role="alert">${esc(notice)}</p>` : "";
+/** Two ways out: back to the plan if there is one, otherwise the game tabs above are enough. */
+const back = () => st.saves[st.cur] ? button("closepanel", "Back to my plan", "quiet") : "";
+function startScreen(): string {
+  const g = G(), open = CAN_OPEN(g), type = button("type", "I'll type it in myself", open || phone ? "" : "go big");
+  return `<main class="narrow start"><h1>${big("Where are you?")}</h1>${note()}
+    ${pc && open ? `<section class="card">${slotList()}</section><div class="act">${fileButton("Choose a file")}${type}</div>`
+      : `${open ? "" : `<p class="lead">${pc || !phone ? "I can't open saves from this game yet, so tell me where you are. It takes about two minutes." : "Scan the code from your PC, or tell me where you are."}</p>`}
+        <div class="choices">${phone ? button("scan", "Scan from my PC", "go big") : ""}${open ? fileButton("Open a save file", phone ? "" : "go big") : ""}${type}</div>
+        ${phone ? `<p class="small">To scan, open Still Got Time on your PC and choose "Send to my phone".${open ? " Playing on a console? Type it in, it takes about two minutes." : ""}</p>` : ""}`}
+    ${back()}<p class="small">Unofficial fan project. Not connected to Atlus or Sega.</p></main>`;
+}
+function sendScreen(): string {
+  const s = S(); let code = ""; try { code = encodeQR(toCode(G(), s), "svg", { ecc: "medium", border: 3 }); } catch { /* handled below */ }
+  return `<main class="narrow send"><h1>${big("Send to my phone")}</h1>${code ? `<div class="code" role="img" aria-label="Code to scan with your phone">${code}</div>` : "<p>Something went wrong making the code. Go back and try again.</p>"}
+    <ol class="lead"><li>Open Still Got Time on your phone.</li><li>Tap "Scan from my PC".</li><li>Point it at this code.</li></ol>
+    <p>It sends ${nice(s.date)}, ${time(s.slot)}, with your stats and ranks. Not your name, and not your save.</p><p class="small">After that, your PC and phone don't update each other. Tap "Done, next slot" on your phone as you play, or scan a new code.</p>${back()}</main>`;
+}
+const scanScreen = () => `<main class="narrow scanning"><h1>${big("Scan from my PC")}</h1><p class="lead">On your PC, choose "Send to my phone", then point the camera at the code.</p>
+    <div class="cam"><video playsinline muted aria-label="Camera"></video></div><div id="scannote" aria-live="polite">${note()}</div>${button("start", "Go back")}</main>`;
 function setupScreen(): string {
-  const g = G(), s = S(), around = g.links.filter(l => l.start <= s.date), later = g.links.length - around.length;
-  return `<main class="narrow"><h1>${big("Where are you?")}</h1><p class="lead">Copy these from ${esc(g.title)}. I'll tell you if you can still max everyone, and what to do next.</p>
+  const p = panel?.at === "form" ? panel : null, loaded = !!p && p.from !== "type", old = st.saves[st.cur];
+  const g = G(), s = S(), around = g.links.filter(l => l.start <= s.date || s.ranks[l.id] > 0), later = g.links.length - around.length;
+  return `<main class="narrow"><h1>${big(loaded ? "Does this look right?" : "Where are you?")}</h1><p class="lead">${loaded ? "Fix anything that's off. This only changes the plan, never your save." : `Copy these from ${esc(g.title)}. I'll tell you if you can still max everyone, and what to do next.`}</p>
+    ${p?.early ? `<p class="notice">Your save is from before the first free day, so the plan starts on ${nice(g.start)}.</p>` : p?.unsure ? `<p class="notice">I couldn't tell the time of day from your save. Please check the date and time.</p>` : ""}${old ? `<p class="notice">This replaces the progress you have here now: ${nice(old.date)}, ${time(old.slot)}.</p>` : ""}
     <section class="card"><h2>Today's date</h2>${datePicker(s)}</section>
     <section class="card"><h2>Your stats</h2>${statList()}</section>
     <section class="card"><h2>Your ranks</h2>${around.length ? around.map(l => `<div class="row"><span><b>${esc(label(l))}</b><small>${esc(l.arcana)}</small></span>${stepper("rank", l.id, rankOf(s, l), 0, targetOf(g, l), label(l))}</div>`).join("") : `<p>Nobody to add yet.</p>`}
     ${later ? `<p class="small">${later} more show up later in the game.</p>` : ""}</section>
-    <div class="sticky">${button("finish", "Show my plan", "go big")}</div><p class="small">Unofficial fan project. Not connected to Atlus or Sega.</p></main>`;
+    <div class="sticky">${button("finish", old ? "Replace my progress" : "Show my plan", "go big")}</div>${old ? button("closepanel", "Keep what I have") : button("start", "Go back")}<p class="small">Unofficial fan project. Not connected to Atlus or Sega.</p></main>`;
 }
 
 function today(p: Plan): string {
@@ -104,7 +149,7 @@ function today(p: Plan): string {
       ${x.kind === "buffer" ? `<p class="small">Time set aside for dungeons. If you don't need it, see a friend instead.</p>` : ""}
       ${x.kind === "link" ? button("hangout", "I'm meeting them now", "", { id: x.id }) : ""}
       <div class="act">${button("done", "Done, next slot", "go", {}, p.steps.length < 2)}${button("skip", "I did something else", "", {}, p.steps.length < 2)}</div>`}</div>
-    ${button("undo", "Undo", "quiet undo", {}, !history.length)}</section></div>`;
+    ${button("undo", "Undo", "quiet undo", {}, !history.length)}${pc ? button("send", "Send to my phone", "quiet undo") : ""}${button("start", phone ? "Scan or load again" : "Load a newer save", "quiet undo")}</section></div>`;
 }
 
 function waiting(l: Link, r: number, s: Save): string {
@@ -174,6 +219,7 @@ function settings(): string {
   const s = S(), g = G();
   const pace = [[0, "Every hangout ranks up"], [6, "Best answers, matching Persona"], [3, "Good answers"], [2, "Mixed answers"], [1, "Every rank takes two hangouts"]] as [number, string][];
   return `<div class="narrow"><h1>${big("Settings")}</h1><section class="card"><h2>Today's date</h2>${datePicker(s)}</section><section class="card"><h2>Your stats</h2>${statList()}</section>
+    <section class="card"><h2>Your progress</h2><p class="small">${phone ? "Bring it over from your PC, or open a save again." : "Load a newer save, or take your plan to your phone."}</p><div class="act">${button("start", phone ? "Scan or load again" : "Load a newer save")}${phone ? "" : button("send", "Send to my phone")}</div></section>
     <section class="card"><h2>Spoilers</h2>${toggle("names", st.names, "Show everyone's name, even people I haven't met")}${toggle("answers", st.answers, "Show answers")}</section>
     <section class="card"><h2>What the plan assumes</h2><p class="small">These are estimates. Change them to match how you play.</p>
       <label>How hangouts go<select data-c="pace">${pace.map(([v, t]) => `<option value="${v}" ${v === s.pace ? "selected" : ""}>${t}</option>`).join("")}</select></label>
@@ -183,43 +229,98 @@ function settings(): string {
       ${button("block", `Block ${nice(s.date)}`)}</section>
     <section class="card"><h2>This game</h2><div class="act">${confirmReset ? `${button("reset", "Yes, clear my progress", "danger")}${button("keep", "Keep it")}` : button("askreset", `Start ${g.title} again`)}</div></section>
     <section class="card about"><h2>About</h2><p>Still Got Time is a free fan project. It is not connected to Atlus or Sega. It works offline, and nothing you enter leaves this device.</p>
-      <p>Dates and free time come from the Megami Tensei Wiki. Requirements and answers are checked against RPG Site, with Inverse and ClutchPoints. A plan is an estimate, not the game's own maths.</p><p>The looks are my own tribute to each game's menus, drawn from scratch. Fonts: Anton, Bowlby One, Barlow, Montserrat, Playfair Display SC and Spectral, under the SIL Open Font License.</p></section></div>`;
+      <p>Dates and free time come from the Megami Tensei Wiki. Requirements and answers are checked against RPG Site, with Inverse and ClutchPoints. A plan is an estimate, not the game's own maths.</p><p>The looks are my own tribute to each game's menus, drawn from scratch. Fonts: Anton, Bowlby One, Barlow, Montserrat, Playfair Display SC and Spectral, under the SIL Open Font License.</p>
+      <p>Reading saves is built on Persona Save Lab by Luckyseer, and codes use qr by Paul Miller, both under the MIT licence.</p></section></div>`;
 }
 
-const ORDER = ["setup", "today", "people", "plan", "answers", "settings", "hangout"];
+const ORDER = ["scan", "start", "setup", "today", "people", "plan", "answers", "settings", "send", "hangout"];
 const TABS: [Tab, string][] = [["today", "Today"], ["people", "People"], ["plan", "Plan"], ["answers", "Answers"], ["settings", "Settings"]];
 let shown = "";
 function draw() {
   const was = motion.before();
   const f = document.activeElement as HTMLElement | null, d = f?.dataset, back = d?.a ? `[data-a="${d.a}"]${d.id ? `[data-id="${CSS.escape(d.id)}"]` : ""}${d.n ? `[data-n="${d.n}"]` : ""}` : d?.c ? `[data-c="${d.c}"]` : "";
-  const g = G(), root = document.documentElement, all = daysLeft(g, g.start), where = `${g.id} ${hangout ? "hangout" : ready() ? tab : "setup"}`, y = scrollY;
+  const g = G(), root = document.documentElement, all = daysLeft(g, g.start), where = `${g.id} ${hangout ? "hangout" : panel ? panel.at === "form" ? "setup" : panel.at : ready() ? tab : "start"}`, y = scrollY;
   root.dataset.game = g.id; root.style.setProperty("--gone", (1 - daysLeft(g, S().date) / all).toFixed(3));
   if (hangout && P) app.innerHTML = hangoutView();
-  else if (P) {
+  else if (panel || !P) app.innerHTML = panel?.at === "scan" ? scanScreen() : gameTabs() + (panel?.at === "form" ? setupScreen() : panel?.at === "send" ? sendScreen() : startScreen());
+  else {
     const nav = `<nav class="main" aria-label="Main">${TABS.map(([t, n]) => `<button data-a="tab" data-id="${t}" class="${t} ${t === tab ? "on" : ""}" ${t === tab ? `aria-current="page"` : ""}>${t === tab ? `<i class="pill"></i>` : ""}${n}</button>`).join("")}</nav>`;
     const main = tab === "answers" ? answersView() : tab === "settings" ? settings()
       : `<div class="board show-${tab}"><section class="p-today">${today(P)}</section><section class="p-people">${people(P)}</section><section class="p-plan">${planView(P)}</section></div>`;
     app.innerHTML = `${gameTabs()}${nav}<main>${main}</main>`;
-  } else app.innerHTML = gameTabs() + setupScreen();
+  }
   if (shown === where) { scrollTo(0, y); if (back) (document.querySelector(back) as HTMLElement | null)?.focus({ preventScroll: true }); } else scrollTo(0, 0);
   const place = (w: string) => ORDER.indexOf(w.split(" ")[1]);
   motion.after(was, shown !== where, place(where) < place(shown) ? -1 : 1, covered);
-  shown = where; lookAhead(); void keepAwake(!!hangout); if (st.answers && ready()) void loadAnswers();
+  if (shown !== where && where.endsWith(" start")) void lookForSaves();
+  shown = where; void camera(); lookAhead(); void keepAwake(!!hangout); if (st.answers && ready()) void loadAnswers();
 }
+
+// ---------- getting progress in and out
+
+/** Opening a save takes a moment, so a helper does it. */
+let reader: Worker | null = null, jobs = 0; const jobsDone = new Map<number, (x: { found?: Found; problem?: string }) => void>();
+const CANT = "I couldn't open that file. Close the game, then try again.";
+function openSave(bytes: ArrayBuffer): Promise<{ found?: Found; problem?: string }> {
+  try { if (!reader) { reader = new Worker("reader.js"); reader.onmessage = e => { jobsDone.get(e.data.id)?.(e.data); jobsDone.delete(e.data.id); }; reader.onerror = () => { reader = null; for (const f of jobsDone.values()) f({ problem: CANT }); jobsDone.clear(); }; } } catch { return Promise.resolve({ problem: CANT }); }
+  return new Promise(done => { const id = ++jobs; jobsDone.set(id, done); reader!.postMessage({ id, bytes }, [bytes]); });
+}
+/** Lists the saves on this PC, newest first. */
+async function lookForSaves() {
+  const id = G().id; if (!pc || !CAN_OPEN() || slots[id]?.busy) return;
+  const x = slots[id] = { busy: true as boolean, rows: [] as Row[] }, show = () => { if (G().id === id && shown === `${id} start`) draw(); };
+  try {
+    const list = (await tauri.core.invoke("list_saves", { game: id }) as number[]).map((saved, slot) => ({ saved, slot })).sort((a, b) => b.saved - a.saved);
+    for (const { saved, slot } of list) { try { x.rows.push({ saved, ...await openSave(await tauri.core.invoke("read_save", { game: id, slot, saved })) }); } catch { x.rows.push({ saved, problem: CANT }); } show(); }
+  } catch { /* no list means nothing was found */ }
+  x.busy = false; show();
+}
+/** Puts new values on the "Does this look right?" screen. Nothing is replaced until the person says so. */
+function review(game: number, values: Pick<Save, "date" | "slot" | "stats" | "ranks">, from: "save" | "scan", more: { unsure?: boolean; early?: boolean } = {}) {
+  if (game !== st.cur) { history = []; selected = month = ""; openRanks.clear(); st.cur = game; store(); }
+  const { date, slot, stats, ranks } = values; drafts[game] = fresh(game, { date, slot, stats: { ...stats }, ranks: { ...ranks } }); notice = ""; tab = "today"; panel = { at: "form", from, ...more }; replan(); draw();
+}
+/** New progress keeps the choices someone made about the plan, like favourites and blocked days. */
+function fresh(game: number, values: Partial<Save>): Save { const o = st.saves[game]; return { ...blank(games[game]), ...(o ? { pace: o.pace, statSessions: o.statSessions, reserve: o.reserve, blocked: o.blocked, favs: o.favs } : {}), ...values }; }
+function useFound(f: Found) {
+  if (f.outside === "after") { notice = "That save is past the last day I can plan for."; return draw(); }
+  review(games.findIndex(g => g.id === f.game), f, "save", { unsure: f.unsure, early: f.outside === "before" });
+}
+async function openFile(file: File) {
+  if (file.size > 32 * 1024 * 1024) { notice = "That file is too big to be a save."; return draw(); }
+  const was = shown; let r: { found?: Found; problem?: string }; try { r = await openSave(await file.arrayBuffer()); } catch { r = { problem: CANT }; }
+  if (shown !== was) return; if (r.found) useFound(r.found); else { notice = r.problem!; draw(); }
+}
+let cameraOff: (() => void) | null = null, cameraTry = 0;
+/** Runs the camera while the Scan screen is open, and at no other time. */
+async function camera() {
+  cameraTry++; cameraOff?.(); cameraOff = null; const video = app.querySelector<HTMLVideoElement>(".cam video"), mine = cameraTry; if (!video) return;
+  const say = (text: string) => { notice = text; const n = document.getElementById("scannote"); if (n) n.innerHTML = note(); notice = ""; }; let done = false;
+  try {
+    const off = await startCamera(video, text => { if (done || mine !== cameraTry) return; try { const x = fromCode(text); done = true; review(x.game, x.save, "scan"); } catch (e) { say((e as Error).message); } });
+    if (mine !== cameraTry || done) off(); else cameraOff = off;
+  } catch (e) {
+    if (mine === cameraTry) say((e as Error).name === "NotAllowedError" ? "Your phone isn't letting this app use the camera. Allow it in your phone's settings under Apps, or go back and type it in." : "I couldn't start the camera. Go back and type it in, or open a save file.");
+  }
+}
+
 let lock: { release(): Promise<void> } | null = null;
 async function keepAwake(on: boolean) {
   try { if (on && !lock) lock = await (navigator as any).wakeLock?.request("screen") ?? null; else if (!on && lock) { const l = lock; lock = null; await l.release(); } } catch { lock = null; /* the phone said no, which only means the screen may dim */ }
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && hangout) { lock = null; void keepAwake(true); } });
+document.addEventListener("visibilitychange", () => { if (panel?.at === "scan") { if (document.hidden) { cameraTry++; cameraOff?.(); cameraOff = null; } else void camera(); } if (!document.hidden && hangout) { lock = null; void keepAwake(true); } });
 /** Links open in the person's own browser, never inside the app. */
-function openOutside(url: string) { if (!/^https:\/\//.test(url)) return; const t = (window as any).__TAURI__; if (t?.opener) void t.opener.openUrl(url); else window.open(url, "_blank", "noopener"); }
+function openOutside(url: string) { if (!/^https:\/\//.test(url)) return; if (tauri?.opener) void tauri.opener.openUrl(url); else window.open(url, "_blank", "noopener"); }
 const bankVisit = (s: Save, id: string) => { (s.last ??= {})[id] = s.date; };
 
 const actions: Record<string, (id: string, n: number) => void> = {
-  game: id => { if (+id === st.cur) return; st.cur = +id; tab = "today"; hangout = null; confirmReset = false; history = []; selected = month = ""; openRanks.clear(); replan(); store(); draw(); },
-  finish: () => { st.saves[st.cur] = S(); drafts[st.cur] = null; tab = "today"; history = []; replan(); store(); draw(); },
+  game: id => { if (+id === st.cur) return; st.cur = +id; tab = "today"; hangout = null; panel = null; notice = ""; confirmReset = false; history = []; selected = month = ""; openRanks.clear(); replan(); store(); draw(); },
+  finish: () => { const s = S(); history = st.saves[st.cur] ? [...history, JSON.stringify(st)] : []; st.saves[st.cur] = s; drafts[st.cur] = null; panel = null; tab = "today"; month = ""; replan(); store(); draw(); },
+  start: () => { panel = { at: "start" }; notice = ""; replan(); draw(); }, closepanel: () => { panel = null; notice = ""; drafts[st.cur] = null; replan(); draw(); },
+  type: () => { const o = st.saves[st.cur]; drafts[st.cur] = o ? fresh(st.cur, structuredClone({ date: o.date, slot: o.slot, stats: o.stats, ranks: o.ranks })) : drafts[st.cur] ?? blank(G()); panel = { at: "form", from: "type" }; notice = ""; replan(); draw(); },
+  slotpick: id => { const f = slots[G().id]?.rows[+id]?.found; if (f) useFound(f); }, send: () => { if (due) replan(); panel = { at: "send" }; draw(); }, scan: () => { panel = { at: "scan" }; notice = ""; draw(); },
   askreset: () => { confirmReset = true; draw(); }, keep: () => { confirmReset = false; draw(); },
-  reset: () => { st.saves[st.cur] = null; drafts[st.cur] = null; confirmReset = false; history = []; replan(); store(); draw(); },
+  reset: () => { panel = null; st.saves[st.cur] = null; drafts[st.cur] = null; confirmReset = false; history = []; replan(); store(); draw(); },
   tab: id => { tab = id as Tab; confirmReset = false; draw(); },
   slot: id => change(s => { s.slot = id as Save["slot"]; }),
   stat: (id, n) => { motion.bump("stat", id, n); change(s => { s.stats[id] += n; s.sp![id] = 0; }); },
@@ -270,6 +371,7 @@ async function changeGame(i: number, act: () => void) {
 document.addEventListener("change", e => {
   flush(); const t = e.target as HTMLInputElement, g = G(), whole = (lo: number, hi: number, old: number) => t.value.trim() === "" || isNaN(+t.value) ? old : Math.min(hi, Math.max(lo, Math.round(+t.value)));
   switch (t.dataset.c) {
+    case "file": if (t.files?.[0]) void openFile(t.files[0]); t.value = ""; break;
     case "names": st.names = t.checked; store(); draw(); break;
     case "answers": actions.answers("", 0); break;
     case "month": change(s => { s.date = daysOf(g, t.value)[0]; }); break;

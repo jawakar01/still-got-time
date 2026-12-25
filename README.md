@@ -18,6 +18,8 @@ You tell it the date, your stats and your ranks. It walks through every free slo
 
 - Dates and free time: [Megami Tensei Wiki](https://megamitensei.fandom.com)
 - Requirements and answers, in our own words: [RPG Site](https://www.rpgsite.net), [Inverse](https://inverse.com), [ClutchPoints](https://clutchpoints.com)
+- Reading saves: [Persona Save Lab](https://github.com/Luckyseer/p3r-save-editor) by Luckyseer, MIT licence, in `vendor/`
+- QR codes: [qr](https://github.com/paulmillr/qr) by Paul Miller, MIT licence
 - Fonts: Anton, Bowlby One, Barlow, Montserrat, Playfair Display SC and Spectral, SIL Open Font License
 - Built with [Tauri](https://tauri.app)
 
