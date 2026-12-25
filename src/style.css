@@ -208,3 +208,5 @@ main{padding:14px 16px calc(116px + env(safe-area-inset-bottom));max-width:1320p
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* A red button would vanish on Persona 5's red page. */
 [data-game=p5r] :is(.choices .go:not(.file),.choices .file.go span){background:#fff;color:#0a0a0a}
+/* No game tabs above the Scan screen, so it keeps clear of the phone's clock itself. */
+main.scanning{padding-top:calc(20px + env(safe-area-inset-top))}

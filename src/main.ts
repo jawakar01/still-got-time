@@ -297,9 +297,10 @@ async function camera() {
   cameraTry++; cameraOff?.(); cameraOff = null; const video = app.querySelector<HTMLVideoElement>(".cam video"), mine = cameraTry; if (!video) return;
   const say = (text: string) => { notice = text; const n = document.getElementById("scannote"); if (n) n.innerHTML = note(); notice = ""; }; let done = false;
   try {
-    const off = await startCamera(video, text => { if (done || mine !== cameraTry) return; try { const x = fromCode(text); done = true; review(x.game, x.save, "scan"); } catch (e) { say((e as Error).message); } });
+    const off = await startCamera(video, () => mine === cameraTry, text => { if (done || mine !== cameraTry) return; try { const x = fromCode(text); done = true; review(x.game, x.save, "scan"); } catch (e) { say((e as Error).message); } });
     if (mine !== cameraTry || done) off(); else cameraOff = off;
   } catch (e) {
+    if (mine === cameraTry) console.warn("camera", (e as Error).name);
     if (mine === cameraTry) say((e as Error).name === "NotAllowedError" ? "Your phone isn't letting this app use the camera. Allow it in your phone's settings under Apps, or go back and type it in." : "I couldn't start the camera. Go back and type it in, or open a save file.");
   }
 }
