@@ -167,7 +167,7 @@ main{padding:14px 16px calc(116px + env(safe-area-inset-bottom));max-width:1320p
 [data-game=metaphor] .bg i:nth-child(2){width:980px;height:820px;right:-430px;top:22%;background:#2b8079;opacity:.5;-webkit-mask:url(art/splat-a.svg) 0 0/100% 100%;mask:url(art/splat-a.svg) 0 0/100% 100%;transform:rotate(38deg)}
 [data-game=metaphor] .bg i:nth-child(3){width:900px;height:900px;right:-330px;top:-260px;background:url(art/draft.svg) 0 0/100% 100%;opacity:.13;transform:rotate(-14deg)}
 [data-game=metaphor] body{font-size:18px}
-[data-game=metaphor]{font-variant-ligatures:no-common-ligatures}[data-game=p3r] .next{padding-left:30px}
+[data-game=metaphor] body{font-variant-ligatures:no-common-ligatures}[data-game=p3r] .next{padding-left:30px}
 [data-game=metaphor] h1{letter-spacing:-.02em;line-height:1.02;font-size:clamp(33px,8.6vw,60px)}[data-game=metaphor] h2{letter-spacing:-.01em}
 [data-game=metaphor] :is(.card,.p-people,.p-plan){border:1px solid #5d7c7b;outline:1px solid #5d7c7b;outline-offset:-7px;padding:24px 22px;background:#0b1416f2}
 [data-game=metaphor] :is(.next,.say){position:relative;isolation:isolate;padding:24px 24px 26px;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 20px) 100%,0 100%)}
