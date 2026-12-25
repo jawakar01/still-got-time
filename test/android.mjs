@@ -17,6 +17,8 @@ async function find(what, seconds = 25) {
   for (let i = 0; i < seconds; i++) { const hit = screen().find(x => what.test(x.text)); if (hit) return hit; await sleep(1000); }
   picture("stuck"); throw new Error(`Never saw ${what}. On screen: ${screen().map(x => x.text).join(" | ")}`);
 }
+/** Is our app using the camera right now? The rest of that report is history, so only the active list counts. */
+const filming = () => { const all = adb("shell", "dumpsys", "media.camera").toString(), now = /Active Camera Clients:\s*\[([\s\S]*?)\n?\]/.exec(all); if (!now) throw new Error("Can't tell whether the camera is on: " + all.slice(0, 600)); return now[1].includes(APP); };
 const tap = async (what, seconds) => { const { x, y } = await find(what, seconds); adb("shell", "input", "tap", String(Math.round(x)), String(Math.round(y))); await sleep(1500); };
 
 try {
@@ -27,8 +29,10 @@ try {
   await find(/Scan from my PC/, 60); picture("start");
   const asked = () => /CAMERA: granted=true/.test(adb("shell", "dumpsys", "package", APP).toString()); if (asked()) throw new Error("The camera was allowed before anyone tapped Scan");
   await tap(/Scan from my PC/); await find(/take pictures/i); picture("camera-question");
-  await tap(/While using the app/i); await sleep(4000); picture("camera"); if (screen().some(x => /couldn't start the camera|isn't letting/.test(x.text))) throw new Error("The camera didn't start");
-  await tap(/Go back/); await tap(/Open a save file/); await sleep(3000); picture("picker");
+  await tap(/While using the app/i); await sleep(5000); picture("camera"); if (screen().some(x => /couldn't start the camera|isn't letting/.test(x.text))) throw new Error("The camera didn't start");
+  if (!filming()) throw new Error("The camera isn't running on the Scan screen");
+  await tap(/Go back/); await sleep(1500); if (filming()) throw new Error("The camera stayed on after leaving Scan");
+  await tap(/Open a save file/); await sleep(3000); picture("picker");
   await tap(/made-up\.sav/); await find(/Does this look right/); picture("save-opened");
   await tap(/Show my plan/); await find(/You can still max|Yes, you can/); await sleep(2500); picture("plan");
   adb("shell", "am", "force-stop", APP); adb("shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`); await find(/You can still max|Yes, you can/, 40); await sleep(2000); picture("reopened");

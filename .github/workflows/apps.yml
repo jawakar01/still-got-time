@@ -46,6 +46,10 @@ jobs:
           manifest=src-tauri/gen/android/app/src/main/AndroidManifest.xml
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" */>#<uses-permission android:name="android.permission.CAMERA" /><uses-feature android:name="android.hardware.camera" android:required="false" />#' "$manifest"
           grep -q permission.CAMERA "$manifest"
+          # White clock and battery icons, because the app is dark or colourful behind them.
+          main="$(find src-tauri/gen/android/app/src/main/java -name MainActivity.kt)"
+          sed -i 's#^    enableEdgeToEdge()#    val bar = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)\n    enableEdgeToEdge(bar, bar)#' "$main"
+          grep -q "enableEdgeToEdge(bar, bar)" "$main"
           npx tauri android build --apk --ci
       # Android refuses unsigned apps. Until the real key exists, every build gets a throwaway one,
       # so a newer test build can't update an older one: uninstall first.
