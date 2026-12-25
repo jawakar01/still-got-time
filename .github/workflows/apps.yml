@@ -2,10 +2,13 @@
 name: Build apps
 on:
   workflow_dispatch:
+    inputs:
+      apk_from: { description: "Only test the apk from this earlier run (its number). Leave empty to build.", required: false, default: "" }
   push: { tags: ["v*"] }
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 jobs:
   windows:
+    if: ${{ !inputs.apk_from }}
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -21,6 +24,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: cargo-lock, path: src-tauri/Cargo.lock }
   android:
+    if: ${{ !inputs.apk_from }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -59,6 +63,7 @@ jobs:
         with: { name: StillGotTime-android, path: StillGotTime.apk, if-no-files-found: error }
   android-test:
     needs: android
+    if: ${{ !cancelled() && (inputs.apk_from || needs.android.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -66,7 +71,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - uses: actions/download-artifact@v7
-        with: { name: StillGotTime-android }
+        with: { name: StillGotTime-android, run-id: "${{ inputs.apk_from || github.run_id }}", github-token: "${{ github.token }}" }
       - name: Let the pretend phone run at full speed
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
