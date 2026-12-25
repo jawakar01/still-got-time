@@ -1,0 +1,36 @@
+// Opens the real app on a pretend phone and taps through it. GitHub runs this after each Android build.
+// Usage: node test/android.mjs <folder for pictures>
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { p3r } from "./madeup.ts";
+
+const out = process.argv[2], APP = "io.github.probat1.stillgottime"; mkdirSync(out, { recursive: true });
+const adb = (...a) => execFileSync("adb", a, { maxBuffer: 1e8 }), sleep = ms => new Promise(r => setTimeout(r, ms));
+let n = 0; const picture = name => writeFileSync(`${out}/${++n}-${name}.png`, adb("exec-out", "screencap", "-p"));
+const tidy = s => s.replaceAll("&apos;", "'").replaceAll("&#39;", "'").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
+function screen() {
+  try { adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); } catch { return []; }
+  return [...adb("shell", "cat", "/sdcard/ui.xml").toString().matchAll(/<node [^>]*>/g)].map(([t]) => { const at = k => tidy(new RegExp(` ${k}="([^"]*)"`).exec(t)?.[1] ?? ""), b = at("bounds").match(/\d+/g)?.map(Number) ?? []; return { text: at("text") || at("content-desc"), x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2 }; }).filter(x => x.text);
+}
+async function find(what, seconds = 25) {
+  for (let i = 0; i < seconds; i++) { const hit = screen().find(x => what.test(x.text)); if (hit) return hit; await sleep(1000); }
+  picture("stuck"); throw new Error(`Never saw ${what}. On screen: ${screen().map(x => x.text).join(" | ")}`);
+}
+const tap = async (what, seconds) => { const { x, y } = await find(what, seconds); adb("shell", "input", "tap", String(Math.round(x)), String(Math.round(y))); await sleep(1500); };
+
+try {
+  adb("shell", "svc", "wifi", "disable"); adb("shell", "svc", "data", "disable");
+  writeFileSync(`${out}/made-up.sav`, p3r({ month: 9, day: 11, week: "Friday", time: "Night", level: 38, hours: 41, stats: [100, 46, 60], people: { Magician: 10, Chariot: 8 }, updated: true }));
+  adb("push", `${out}/made-up.sav`, "/sdcard/Download/made-up.sav");
+  adb("logcat", "-c"); adb("shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`);
+  await find(/Scan from my PC/, 60); picture("start");
+  const asked = () => /CAMERA: granted=true/.test(adb("shell", "dumpsys", "package", APP).toString()); if (asked()) throw new Error("The camera was allowed before anyone tapped Scan");
+  await tap(/Scan from my PC/); await find(/take pictures/i); picture("camera-question");
+  await tap(/While using the app/i); await sleep(4000); picture("camera"); if (screen().some(x => /couldn't start the camera|isn't letting/.test(x.text))) throw new Error("The camera didn't start");
+  await tap(/Go back/); await tap(/Open a save file/); await sleep(3000); picture("picker");
+  await tap(/made-up\.sav/); await find(/Does this look right/); picture("save-opened");
+  await tap(/Show my plan/); await find(/You can still max|Yes, you can/); await sleep(2500); picture("plan");
+  adb("shell", "am", "force-stop", APP); adb("shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`); await find(/You can still max|Yes, you can/, 40); await sleep(2000); picture("reopened");
+  const log = adb("logcat", "-d").toString(); if (/FATAL EXCEPTION|Fatal signal/.test(log) && log.includes(APP)) { const l = log.split("\n").filter(x => /FATAL|Fatal signal|AndroidRuntime/.test(x)); if (l.some(x => x.includes(APP))) throw new Error(l.join("\n")); }
+  console.log("Android: opened offline, asked for the camera only on Scan, opened a made-up save, and kept the plan after a restart.");
+} catch (e) { writeFileSync(`${out}/log.txt`, adb("logcat", "-d")); console.error(e.message); process.exit(1); }
