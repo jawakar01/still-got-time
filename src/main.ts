@@ -1,5 +1,5 @@
 import { plan, advance, parseAnswers, targetOf, deadlineOf, weekday, addDays, type Answers, type Link, type Miss, type Plan, type Save, type Step } from "./planner.ts";
-import { games, blank, empty, restore, monthsOf, daysOf, rankOf, type State } from "./state.ts";
+import { games, blank, empty, restore, monthsOf, daysOf, daysLeft, rankOf, type State } from "./state.ts";
 
 type Tab = "today" | "people" | "plan" | "answers" | "settings";
 const KEY = "still-got-time";
@@ -7,13 +7,15 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const FULL: Record<string, string> = { Sun: "Sunday", Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday" };
 
 let st: State = restore(localStorage.getItem(KEY));
-let tab: Tab = "today", setup: number | null = null, selected = "", month = "", hangout: { id: string; at: number } | null = null, confirmReset = false;
+let tab: Tab = "today", selected = "", month = "", hangout: { id: string; at: number } | null = null, confirmReset = false;
+/** Answers to the setup questions, until "Show my plan" is pressed. */
+const drafts: (Save | null)[] = games.map(() => null);
 let P: Plan | null = null, history: string[] = [], openRanks = new Set<string>();
 /** Filled in only after "Show answers" is pressed. */
 const loaded: Record<string, Answers> = {};
 
 const app = document.getElementById("app")!;
-const G = () => games[st.cur ?? setup ?? 0], S = () => st.saves[st.cur ?? setup ?? 0]!;
+const G = () => games[st.cur], S = () => st.saves[st.cur] ?? (drafts[st.cur] ??= blank(G())), ready = () => !!st.saves[st.cur];
 const esc = (s: unknown) => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const nice = (d: string) => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1]}`;
 const time = (s: string) => s === "day" ? "daytime" : "evening";
@@ -24,7 +26,7 @@ const label = (l: Link) => hidden(l) ? `Hidden person (${l.arcana})` : l.name;
 
 function store() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* storage is full or off: the app still works until it closes */ } }
 let due = 0;
-const replan = () => { clearTimeout(due); due = 0; P = st.cur === null ? null : plan(G(), S()); };
+const replan = () => { clearTimeout(due); due = 0; P = ready() ? plan(G(), S()) : null; };
 /** Planning can take most of a second on a phone, so buttons respond first and quick taps share one new plan. */
 const replanSoon = () => { clearTimeout(due); due = window.setTimeout(() => { replan(); draw(); }, 150); };
 /** Every change to someone's progress goes through here, so Undo always works. */
@@ -52,26 +54,33 @@ function datePicker(s: Save): string {
     <label>Day<select data-c="day">${daysOf(g, ym).map(d => `<option value="${d}" ${d === s.date ? "selected" : ""}>${+d.slice(8)}</option>`).join("")}</select></label></div>
     <div class="seg" role="group" aria-label="Time of day">${(["day", "night"] as const).map(x => `<button data-a="slot" data-id="${x}" class="${s.slot === x ? "on" : ""}" aria-pressed="${s.slot === x}">${x === "day" ? "Daytime" : "Evening"}</button>`).join("")}</div>`;
 }
-const calendar = (s: Save) => `<section class="cal" aria-label="Your in-game date"><div class="rings"><i></i><i></i><i></i><i></i></div>
-  <div class="mon">${MONTHS[+s.date.slice(5, 7) - 1]}</div><div class="num">${+s.date.slice(8)}</div>
-  <div class="wd">${G().weekdays ? FULL[weekday(s.date)] + ", " : ""}${time(s.slot)}</div></section>`;
+/** Today's date the way the games write it, month first. */
+function calendar(s: Save): string {
+  const g = G(), pad = (x: number) => g.id === "metaphor" ? String(x).padStart(2, "0") : String(x), left = daysLeft(g, s.date), wd = g.weekdays ? FULL[weekday(s.date)] : "";
+  return `<section class="date" aria-label="${nice(s.date)}, ${wd ? wd + ", " : ""}${time(s.slot)}. ${left} days left.">${wd ? `<span class="ghost" aria-hidden="true">${wd}</span>` : ""}
+    <div class="num" aria-hidden="true"><span class="m">${pad(+s.date.slice(5, 7))}</span><span class="cutline"></span><span class="n">${pad(+s.date.slice(8))}</span></div>
+    <div class="wd" aria-hidden="true">${wd ? `<b>${wd}</b>` : ""}<span>${s.slot === "day" ? "Daytime" : "Evening"}</span></div><p class="left" aria-hidden="true">${left} ${left === 1 ? "day" : "days"} left</p></section>`;
+}
+/** Persona 5's look: every letter cut from a different page. Screen readers get the plain words. */
+function big(text: string): string {
+  if (G().id !== "p5r") return esc(text);
+  let k = text.length;
+  return `<span class="sr">${esc(text)}</span><span aria-hidden="true">${text.split(" ").map(w => `<span class="cut">${[...w].map(ch => { k = (k * 7 + ch.charCodeAt(0)) % 997; return `<i class="c${k % 8}">${esc(ch)}</i>`; }).join("")}</span>`).join(" ")}</span>`;
+}
 const statList = () => `<div class="stats">${G().stats.map(k => `<div class="row"><b>${esc(k)}</b>${stepper("stat", k, S().stats[k], 1, G().statMax, k)}</div>`).join("")}</div>`;
 
 // ---------- screens
 
-function gamePicker(): string {
-  return `<main class="narrow"><h1>Still Got Time</h1><p class="lead">Tell me where you are. I'll tell you if you can still max everyone, and what to do next.</p>
-    <h2>Which game are you playing?</h2><div class="games">${games.map((g, i) => `<button data-a="game" data-id="${i}"><span>${esc(g.title)}</span><small>${st.saves[i] ? `You're on ${nice(st.saves[i]!.date)}` : "Start here"}</small></button>`).join("")}</div>
-    <p class="small">Unofficial fan project. Not connected to Atlus or Sega.</p></main>`;
-}
+const SHORT = ["Persona 5", "Persona 3", "Metaphor"];
+const gameTabs = () => `<nav class="games" aria-label="Game">${games.map((g, i) => `<button data-a="game" data-id="${i}" class="g-${g.id}" aria-label="${esc(g.title)}" ${i === st.cur ? `aria-current="true"` : ""}><span>${SHORT[i]}</span></button>`).join("")}</nav>`;
 function setupScreen(): string {
   const g = G(), s = S(), around = g.links.filter(l => l.start <= s.date), later = g.links.length - around.length;
-  return `<main class="narrow">${button("back", "Back to games", "quiet")}<h1>Where are you?</h1><p class="lead">Copy these from your game. You can change them any time.</p>
+  return `<main class="narrow"><h1>${big("Where are you?")}</h1><p class="lead">Copy these from ${esc(g.title)}. I'll tell you if you can still max everyone, and what to do next.</p>
     <section class="card"><h2>Today's date</h2>${datePicker(s)}</section>
     <section class="card"><h2>Your stats</h2>${statList()}</section>
     <section class="card"><h2>Your ranks</h2>${around.length ? around.map(l => `<div class="row"><span><b>${esc(label(l))}</b><small>${esc(l.arcana)}</small></span>${stepper("rank", l.id, rankOf(s, l), 0, targetOf(g, l), label(l))}</div>`).join("") : `<p>Nobody to add yet.</p>`}
     ${later ? `<p class="small">${later} more show up later in the game.</p>` : ""}</section>
-    <div class="sticky">${button("finish", "Show my plan", "go big")}</div></main>`;
+    <div class="sticky">${button("finish", "Show my plan", "go big")}</div><p class="small">Unofficial fan project. Not connected to Atlus or Sega.</p></main>`;
 }
 
 function today(p: Plan): string {
@@ -80,9 +89,9 @@ function today(p: Plan): string {
   const sub = p.ok ? `Everyone fits by ${nice(g.end)}${spare ? `, with ${spare} free ${spare === 1 ? "slot" : "slots"} to spare` : ", but it's tight"}.`
     : [sure ? `${sure} can't be done any more.` : "", n - sure ? `I couldn't fit ${n - sure} ${sure ? "others " : ""}in.` : ""].filter(Boolean).join(" ");
   const same = x && x.date === s.date && x.slot === s.slot;
-  return `<div class="hero">${calendar(s)}<section class="verdict"><h1 aria-live="polite">${p.ok ? "Yes, you can still max everyone" : `You can still max ${total - n} of ${total}`}</h1><p class="lead">${sub}</p>
+  return `<div class="hero">${calendar(s)}<section class="verdict"><h1 aria-live="polite">${big(p.ok ? "Yes, you can still max everyone" : `You can still max ${total - n} of ${total}`)}</h1><p class="lead">${sub}</p>
     <div class="next">${!x ? `<h2>That's the last day</h2><p>Nothing left to plan. Nice run.</p>` : `<p class="when">${same ? "Do this now" : `Your next free time: ${nice(x.date)}, ${time(x.slot)}`}</p>
-      <h2>${esc(stepTitle(x))}</h2>${stepDetail(x) ? `<p class="lead">${esc(stepDetail(x))}</p>` : ""}${x.kind === "link" && !hidden(link(x.id)) && link(x.id).note ? `<p class="small">${esc(link(x.id).note)}</p>` : ""}
+      <h2 class="${x.kind}">${esc(stepTitle(x))}</h2>${stepDetail(x) ? `<p class="lead">${esc(stepDetail(x))}</p>` : ""}${x.kind === "link" && !hidden(link(x.id)) && link(x.id).note ? `<p class="small">${esc(link(x.id).note)}</p>` : ""}
       ${x.kind === "buffer" ? `<p class="small">Time set aside for dungeons. If you don't need it, see a friend instead.</p>` : ""}
       ${x.kind === "link" ? button("hangout", "I'm meeting them now", "", { id: x.id }) : ""}
       <div class="act">${button("done", "Done, next slot", "go", {}, p.steps.length < 2)}${button("skip", "I did something else", "", {}, p.steps.length < 2)}</div>`}</div>
@@ -121,7 +130,7 @@ function planView(p: Plan): string {
   for (const x of p.steps) if (x.date.startsWith(month)) by.set(x.date, { ...by.get(x.date), [x.slot]: x });
   const cell = (x?: Step) => !x ? `<div class="none">Busy</div>` : `<div class="${x.kind}${x.kind === "link" && x.id === selected ? " hit" : ""}">${esc(stepTitle(x))}${stepDetail(x) ? `<small>${esc(stepDetail(x))}</small>` : ""}</div>`;
   return `<div class="planhead"><h2>${MONTHS[+month.slice(5) - 1]}</h2><div>${button("month", "Earlier", "", { id: months[at - 1] ?? "" }, at === 0)}${button("month", "Later", "", { id: months[at + 1] ?? "" }, at === months.length - 1)}</div></div>
-    ${selected ? `<p class="small">Showing ${esc(label(link(selected)))}'s days in blue. ${button("select", "Clear", "quiet", { id: selected })}</p>` : ""}
+    ${selected ? `<p class="small">Showing ${esc(label(link(selected)))}'s days, highlighted. ${button("select", "Clear", "quiet", { id: selected })}</p>` : ""}
     <div class="d head"><b>Day</b><div>Daytime</div><div>Evening</div></div>${[...by].map(([d, z]) => `<div class="d"><b>${+d.slice(8)}${g.weekdays ? `<small>${weekday(d)}</small>` : ""}</b>${cell(z.day)}${cell(z.night)}</div>`).join("")}`;
 }
 
@@ -134,9 +143,9 @@ function option(text: string): string { // "+3 ? say this" -> points, "not confi
 const missing = () => `<p>Not added yet. ${button("open", "See the full guide", "quiet", { id: G().guide })}</p>`;
 function answersView(): string {
   const g = G();
-  if (!st.answers) return `<div class="narrow"><h1>Answers are hidden</h1><p class="lead">Some people like to choose for themselves. The plan works either way.</p><p>If you want to know the best thing to say at each rank, turn them on here.</p>${button("answers", "Show answers", "go big")}</div>`;
+  if (!st.answers) return `<div class="narrow"><h1>${big("Answers are hidden")}</h1><p class="lead">Some people like to choose for themselves. The plan works either way.</p><p>If you want to know the best thing to say at each rank, turn them on here.</p>${button("answers", "Show answers", "go big")}</div>`;
   const all = loaded[g.id];
-  return `<div class="narrow"><div class="planhead"><h1>Answers</h1>${button("answers", "Hide answers")}</div><p class="small">${POINTS[g.id]} Tap a rank to open it.</p>
+  return `<div class="narrow"><div class="planhead"><h1>${big("Answers")}</h1>${button("answers", "Hide answers")}</div><p class="small">${POINTS[g.id]} Tap a rank to open it.</p>
     ${!all ? "<p>Loading.</p>" : g.links.map(l => { const a = all[l.id], r = rankOf(S(), l), open = openRanks.has(l.id);
       return `<div class="person"><button class="name" data-a="who" data-id="${l.id}" aria-expanded="${open}"><b>${esc(label(l))}</b><small>${a && !hidden(l) ? `You're at rank ${r}` : hidden(l) ? esc(l.arcana) : "Not added yet"}</small></button>
         ${!open ? "" : `<div class="more">${hidden(l) ? "<p>Turn on names in Settings to see this person.</p>" : !a ? missing() : `${Array.from({ length: g.maxRank }, (_, i) => i + 1).map(k => { const key = `${l.id}:${k}`, on = openRanks.has(key);
@@ -155,7 +164,7 @@ function hangoutView(): string {
 function settings(): string {
   const s = S(), g = G();
   const pace = [[0, "Every hangout ranks up"], [6, "Best answers, matching Persona"], [3, "Good answers"], [2, "Mixed answers"], [1, "Every rank takes two hangouts"]] as [number, string][];
-  return `<div class="narrow"><h1>Settings</h1><section class="card"><h2>Today's date</h2>${datePicker(s)}</section><section class="card"><h2>Your stats</h2>${statList()}</section>
+  return `<div class="narrow"><h1>${big("Settings")}</h1><section class="card"><h2>Today's date</h2>${datePicker(s)}</section><section class="card"><h2>Your stats</h2>${statList()}</section>
     <section class="card"><h2>Spoilers</h2>${toggle("names", st.names, "Show everyone's name, even people I haven't met")}${toggle("answers", st.answers, "Show answers")}</section>
     <section class="card"><h2>What the plan assumes</h2><p class="small">These are estimates. Change them to match how you play.</p>
       <label>How hangouts go<select data-c="pace">${pace.map(([v, t]) => `<option value="${v}" ${v === s.pace ? "selected" : ""}>${t}</option>`).join("")}</select></label>
@@ -163,25 +172,26 @@ function settings(): string {
       <label>Free time lost to dungeons, in percent<input data-c="reserve" type="number" inputmode="numeric" min="0" max="60" value="${s.reserve}"></label>
       <h3>Days I can't use</h3>${s.blocked.map(b => `<div class="row"><span>${b.split("..").map(nice).join(" to ")}</span>${button("unblock", "Remove", "", { id: b })}</div>`).join("") || `<p class="small">None. Story days and exams are already left out.</p>`}
       ${button("block", `Block ${nice(s.date)}`)}</section>
-    <section class="card"><h2>This game</h2><div class="act">${button("games", "Switch game")}${confirmReset ? `${button("reset", "Yes, clear my progress", "danger")}${button("keep", "Keep it")}` : button("askreset", `Start ${g.title} again`)}</div></section>
+    <section class="card"><h2>This game</h2><div class="act">${confirmReset ? `${button("reset", "Yes, clear my progress", "danger")}${button("keep", "Keep it")}` : button("askreset", `Start ${g.title} again`)}</div></section>
     <section class="card about"><h2>About</h2><p>Still Got Time is a free fan project. It is not connected to Atlus or Sega. It works offline, and nothing you enter leaves this device.</p>
-      <p>Dates and free time come from the Megami Tensei Wiki. Requirements and answers are checked against RPG Site, with Inverse and ClutchPoints. A plan is an estimate, not the game's own maths.</p><p>Fonts: Dela Gothic One and Zen Kaku Gothic New, under the SIL Open Font License.</p></section></div>`;
+      <p>Dates and free time come from the Megami Tensei Wiki. Requirements and answers are checked against RPG Site, with Inverse and ClutchPoints. A plan is an estimate, not the game's own maths.</p><p>The looks are my own tribute to each game's menus, drawn from scratch. Fonts: Anton, Bowlby One, Barlow, Montserrat, Playfair Display SC and Spectral, under the SIL Open Font License.</p></section></div>`;
 }
 
 const TABS: [Tab, string][] = [["today", "Today"], ["people", "People"], ["plan", "Plan"], ["answers", "Answers"], ["settings", "Settings"]];
 let shown = "";
 function draw() {
   const f = document.activeElement as HTMLElement | null, d = f?.dataset, back = d?.a ? `[data-a="${d.a}"]${d.id ? `[data-id="${CSS.escape(d.id)}"]` : ""}${d.n ? `[data-n="${d.n}"]` : ""}` : d?.c ? `[data-c="${d.c}"]` : "";
-  const where = hangout ? "hangout" : st.cur !== null ? tab : setup !== null ? "setup" : "games", y = scrollY;
+  const g = G(), root = document.documentElement, all = daysLeft(g, g.start), where = `${g.id} ${hangout ? "hangout" : ready() ? tab : "setup"}`, y = scrollY;
+  root.dataset.game = g.id; root.style.setProperty("--gone", (1 - daysLeft(g, S().date) / all).toFixed(3));
   if (hangout && P) app.innerHTML = hangoutView();
-  else if (st.cur !== null && P) {
-    const nav = `<nav aria-label="Main">${TABS.map(([t, n]) => `<button data-a="tab" data-id="${t}" class="${t} ${t === tab ? "on" : ""}" ${t === tab ? `aria-current="page"` : ""}>${n}</button>`).join("")}</nav>`;
+  else if (P) {
+    const nav = `<nav class="main" aria-label="Main">${TABS.map(([t, n]) => `<button data-a="tab" data-id="${t}" class="${t} ${t === tab ? "on" : ""}" ${t === tab ? `aria-current="page"` : ""}>${n}</button>`).join("")}</nav>`;
     const main = tab === "answers" ? answersView() : tab === "settings" ? settings()
       : `<div class="board show-${tab}"><section class="p-today">${today(P)}</section><section class="p-people">${people(P)}</section><section class="p-plan">${planView(P)}</section></div>`;
-    app.innerHTML = `<header><strong>${esc(G().title)}</strong></header>${nav}<main>${main}</main>`;
-  } else app.innerHTML = setup !== null ? setupScreen() : gamePicker();
+    app.innerHTML = `${gameTabs()}${nav}<main>${main}</main>`;
+  } else app.innerHTML = gameTabs() + setupScreen();
   if (shown === where) { scrollTo(0, y); if (back) (document.querySelector(back) as HTMLElement | null)?.focus({ preventScroll: true }); } else scrollTo(0, 0);
-  shown = where; void keepAwake(!!hangout); if (st.answers && st.cur !== null) void loadAnswers();
+  shown = where; void keepAwake(!!hangout); if (st.answers && ready()) void loadAnswers();
 }
 let lock: { release(): Promise<void> } | null = null;
 async function keepAwake(on: boolean) {
@@ -193,12 +203,10 @@ function openOutside(url: string) { if (!/^https:\/\//.test(url)) return; const 
 const bankVisit = (s: Save, id: string) => { (s.last ??= {})[id] = s.date; };
 
 const actions: Record<string, (id: string, n: number) => void> = {
-  game: id => { const i = +id; if (st.saves[i]) { st.cur = i; tab = "today"; replan(); store(); } else { setup = i; st.saves[i] = blank(games[i]); } selected = month = ""; openRanks.clear(); draw(); },
-  back: () => { if (setup !== null) st.saves[setup] = null; setup = null; draw(); },
-  finish: () => { st.cur = setup; setup = null; tab = "today"; history = []; replan(); store(); draw(); },
-  games: () => { st.cur = null; history = []; confirmReset = false; store(); draw(); },
+  game: id => { if (+id === st.cur) return; st.cur = +id; tab = "today"; hangout = null; confirmReset = false; history = []; selected = month = ""; openRanks.clear(); replan(); store(); draw(); },
+  finish: () => { st.saves[st.cur] = S(); drafts[st.cur] = null; tab = "today"; history = []; replan(); store(); draw(); },
   askreset: () => { confirmReset = true; draw(); }, keep: () => { confirmReset = false; draw(); },
-  reset: () => { const i = st.cur!; st.saves[i] = blank(games[i]); setup = i; st.cur = null; confirmReset = false; history = []; draw(); },
+  reset: () => { st.saves[st.cur] = null; drafts[st.cur] = null; confirmReset = false; history = []; replan(); store(); draw(); },
   tab: id => { tab = id as Tab; confirmReset = false; draw(); },
   slot: id => change(s => { s.slot = id as Save["slot"]; }),
   stat: (id, n) => change(s => { s.stats[id] += n; s.sp![id] = 0; }),
@@ -219,16 +227,35 @@ const actions: Record<string, (id: string, n: number) => void> = {
   unblock: id => change(s => { s.blocked = s.blocked.filter(b => b !== id); }),
 };
 /** During setup there is no plan yet, so changes are just saved. */
-function change(f: (s: Save) => void) { if (st.cur === null) { f(S()); draw(); } else edit(() => f(S())); }
-function step(followed: boolean) { if (due) replan(); edit(() => { const r = advance(G(), S(), P!, followed); st.saves[st.cur!] = r.save; P = r.plan; }, false); }
+function change(f: (s: Save) => void) { if (!ready()) { f(S()); draw(); } else edit(() => f(S())); }
+function step(followed: boolean) { if (due) replan(); edit(() => { const r = advance(G(), S(), P!, followed); st.saves[st.cur] = r.save; P = r.plan; }, false); }
 /** After a hangout: record what happened, use up the slot, and go back to what's next. */
 function met(id: string, up: boolean) {
   if (due) replan(); hangout = null; tab = "today"; const x = P!.steps[0];
   if (x?.kind === "link" && x.id === id && x.up === up && P!.steps.length > 1) return step(true);
-  edit(() => { const s = S(), r = rankOf(s, link(id)); if (up) { s.ranks[id] = r + 1; s.prog![id] = 0; } bankVisit(s, id); if (P!.steps.length > 1) st.saves[st.cur!] = advance(G(), s, P!, false).save; });
+  edit(() => { const s = S(), r = rankOf(s, link(id)); if (up) { s.ranks[id] = r + 1; s.prog![id] = 0; } bankVisit(s, id); if (P!.steps.length > 1) st.saves[st.cur] = advance(G(), s, P!, false).save; });
 }
 
-document.addEventListener("click", e => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-a]"); if (b && !b.disabled) actions[b.dataset.a!]?.(b.dataset.id ?? "", +(b.dataset.n ?? 0)); });
+document.addEventListener("click", e => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-a]"); if (!b || b.disabled) return;
+  const act = () => actions[b.dataset.a!]?.(b.dataset.id ?? "", +(b.dataset.n ?? 0));
+  if (b.dataset.a === "game" && +b.dataset.id! !== st.cur) void changeGame(games[+b.dataset.id!].id, act, e.detail > 0); else act();
+});
+/**
+ * The one big animation: a red slash, rising water or thrown paint covers the screen while the look changes underneath.
+ * Skipped for keyboard users and for anyone who asked their device for less motion.
+ */
+let changing = false;
+async function changeGame(id: string, act: () => void, animate: boolean) {
+  if (changing) return; if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return act();
+  changing = true; const w = document.createElement("div"); w.className = `wipe w-${id}`; document.body.append(w);
+  const [hidden, full, gone] = id === "p5r" ? ["polygon(0 0,0 0,0 0,0 0,0 100%,0 100%)", "polygon(0 0,100% 0,108% 38%,100% 52%,106% 100%,0 100%)", "polygon(100% 0,100% 0,108% 38%,100% 52%,106% 100%,100% 100%)"].map(clipPath => ({ clipPath }))
+    : id === "p3r" ? ["translateY(105%)", "translateY(0)", "translateY(-115%)"].map(transform => ({ transform })) : ["circle(0% at 82% 6%)", "circle(150% at 82% 6%)", "circle(150% at 82% 6%)"].map((clipPath, i) => ({ clipPath, opacity: i === 2 ? 0 : 1 }));
+  try {
+    await w.animate([hidden, full], { duration: 240, easing: "cubic-bezier(.77,0,.175,1)", fill: "forwards" }).finished; act();
+    await new Promise(r => requestAnimationFrame(r)); await w.animate([full, gone], { duration: 280, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" }).finished;
+  } finally { w.remove(); changing = false; }
+}
 document.addEventListener("change", e => {
   const t = e.target as HTMLInputElement, g = G(), whole = (lo: number, hi: number, old: number) => t.value.trim() === "" || isNaN(+t.value) ? old : Math.min(hi, Math.max(lo, Math.round(+t.value)));
   switch (t.dataset.c) {

@@ -18,10 +18,13 @@ test("no answer is inside the app itself, only in files opened by Show answers",
 test("damaged progress is dropped without touching the other games", () => {
   const [p5r, p3r] = state.games, good = { ...state.blank(p3r), date: "2009-06-01" };
   const st = state.restore(JSON.stringify({ v: 2, cur: 0, saves: [{ ...state.blank(p5r), date: "<img>" }, good, null], answers: "yes" }));
-  assert.equal(st.saves[0], null); assert.equal(st.saves[1]!.date, "2009-06-01"); assert.equal(st.cur, null); assert.equal(st.answers, false);
+  assert.equal(st.saves[0], null); assert.equal(st.saves[1]!.date, "2009-06-01"); assert.equal(st.cur, 0); assert.equal(st.answers, false);
   for (const junk of [null, "", "{", "[]", '{"v":9}']) assert.deepEqual(state.restore(junk), state.empty());
 });
 test("answers and spoiler names start hidden", () => { assert.equal(state.empty().answers, false); assert.equal(state.empty().names, false); });
+test("days left counts today, and skips days Metaphor does not have", () => {
+  const [p5r, , m] = state.games; assert.equal(state.daysLeft(p5r, p5r.end), 1); assert.equal(state.daysLeft(p5r, "2016-12-01"), 22); assert.equal(state.daysLeft(m, "2024-08-30") - state.daysLeft(m, "2024-09-01"), 1);
+});
 test("the day picker only offers real days", () => {
   const m = state.games[2]; assert.equal(state.daysOf(m, "2024-07").length, 30); assert.equal(state.daysOf(m, "2024-06")[0], m.start);
   assert.equal(state.daysOf(state.games[0], "2016-12").at(-1), "2016-12-22");

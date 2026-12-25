@@ -3,9 +3,9 @@ import { addDays, type Game, type Link, type Save } from "./planner.ts";
 
 export const games = [p5r, p3r, metaphor] as unknown as Game[];
 
-/** Everything the app remembers. `saves` holds one entry per game, or null if that game hasn't been set up. */
-export interface State { v: 2; cur: number | null; saves: (Save | null)[]; answers: boolean; names: boolean }
-export const empty = (): State => ({ v: 2, cur: null, saves: games.map(() => null), answers: false, names: false });
+/** Everything the app remembers. `cur` is the open game tab. `saves` has one entry per game, or null if it isn't set up yet. */
+export interface State { v: 2; cur: number; saves: (Save | null)[]; answers: boolean; names: boolean }
+export const empty = (): State => ({ v: 2, cur: 0, saves: games.map(() => null), answers: false, names: false });
 
 export const blank = (g: Game): Save => ({ date: g.start, slot: "day", stats: Object.fromEntries(g.stats.map(s => [s, 1])), ranks: {},
   pace: g.perfectPace, statSessions: g.statSessions, reserve: g.reserve, blocked: [], prog: {}, sp: {}, last: {}, favs: [] });
@@ -18,6 +18,8 @@ export function monthsOf(g: Game): string[] {
 export function daysOf(g: Game, month: string): string[] {
   const out: string[] = []; for (let d = month + "-01"; d.startsWith(month); d = addDays(d, 1)) if (dayExists(g, d)) out.push(d); return out;
 }
+/** Days left in the plan, counting today. */
+export function daysLeft(g: Game, from: string): number { let n = 0; for (let d = from; d <= g.end; d = addDays(d, 1)) if (dayExists(g, d)) n++; return n; }
 /** The rank to show. Some people join by themselves once the story reaches them. */
 export const rankOf = (s: Save, l: Link) => Math.max(s.ranks[l.id] ?? 0, l.freeFirst && s.date >= l.start ? 1 : 0);
 
@@ -32,6 +34,6 @@ export function restore(text: string | null): State {
   try {
     const x = JSON.parse(text ?? "null"); if (x?.v !== 2 || !Array.isArray(x.saves)) return empty();
     const saves = games.map((g, i) => goodSave(g, x.saves[i]) ? { ...blank(g), ...x.saves[i] } as Save : null);
-    return { v: 2, saves, cur: isNumber(x.cur, 0, games.length - 1) && saves[x.cur] ? x.cur : null, answers: x.answers === true, names: x.names === true };
+    return { v: 2, saves, cur: isNumber(x.cur, 0, games.length - 1) ? x.cur : 0, answers: x.answers === true, names: x.names === true };
   } catch { return empty(); }
 }

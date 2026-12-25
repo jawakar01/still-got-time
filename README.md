@@ -18,7 +18,7 @@ You tell it the date, your stats and your ranks. It walks through every free slo
 
 - Dates and free time: [Megami Tensei Wiki](https://megamitensei.fandom.com)
 - Requirements and answers, in our own words: [RPG Site](https://www.rpgsite.net), [Inverse](https://inverse.com), [ClutchPoints](https://clutchpoints.com)
-- Fonts: Dela Gothic One and Zen Kaku Gothic New, SIL Open Font License
+- Fonts: Anton, Bowlby One, Barlow, Montserrat, Playfair Display SC and Spectral, SIL Open Font License
 - Built with [Tauri](https://tauri.app)
 
 MIT licence.
