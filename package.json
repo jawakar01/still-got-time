@@ -7,7 +7,8 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test \"test/*.test.ts\"",
-    "check": "tsc --noEmit && npm test"
+    "check": "tsc --noEmit && npm test",
+    "tauri": "tauri"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",
