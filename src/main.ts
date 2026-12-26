@@ -25,6 +25,7 @@ const app = document.getElementById("app")!;
 type Panel = { at: "start" } | { at: "form"; from: "type" | "save" | "scan"; unsure?: boolean; early?: boolean } | { at: "send" } | { at: "scan" } | { at: "answers" };
 let panel: Panel | null = null, notice = "";
 const tauri = (window as any).__TAURI__, phone = /Android/.test(navigator.userAgent), pc = !!tauri && !phone;
+document.documentElement.classList.toggle("android", phone); // makes room for Android's own buttons, see --low in style.css
 const G = () => games[st.cur], checking = () => panel?.at === "form";
 /** The values on screen. While someone checks new ones, their old progress stays untouched. */
 const S = () => (checking() ? null : st.saves[st.cur]) ?? (drafts[st.cur] ??= blank(G())), ready = () => !!st.saves[st.cur] && !checking();

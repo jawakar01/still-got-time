@@ -9,6 +9,9 @@
 @font-face{font-family:Spectral;src:url(fonts/spectral-500.woff2) format("woff2");font-weight:400}
 @font-face{font-family:Spectral;src:url(fonts/spectral-700.woff2) format("woff2");font-weight:700}
 
+/* --low is the room Android's own buttons take at the bottom. Older Androids say 0 even when the buttons are there, so 0 counts as a full bar of 48px. */
+:root{--low:env(safe-area-inset-bottom,0px)}:root.android{--low:max(env(safe-area-inset-bottom,0px),calc(48px - 1000*env(safe-area-inset-bottom,0px)))}
+
 /* What each look has to supply: page, panel and highlight colours, two fonts, and a button shape. */
 [data-game=p5r]{--page:#d90011;--on:#fff;--panel:#0a0a0a;--ink:#fff;--dim:#cfc6c6;--line:#3b3535;--soft:#2a2424;--pop:#fff;--onpop:#0a0a0a;--hit:#d90011;--onhit:#fff;--bad:#ff6b74;--ring:#fff;
   --next:#0a0a0a;--nink:#fff;--ndim:#cfc6c6;--go:#d90011;--ongo:#fff;--head:Anton,sans-serif;--body:Barlow,system-ui,sans-serif;--btn:polygon(0 5px,100% 0,calc(100% - 7px) 100%,6px calc(100% - 3px))}
@@ -68,11 +71,11 @@ button:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--ring),inset 0
 .games [aria-current]{height:78px}.games .g-p5r[aria-current],.games .g-p3r[aria-current]{background:#fff}.games .g-metaphor[aria-current]{background:#fffaf0}.games .g-p4g[aria-current]{background:#fff}
 .games button:not([aria-current]){transform:scale(.93)}.games button:not([aria-current]):hover{transform:none}
 
-.main{position:fixed;inset:auto 0 0;z-index:5;display:flex;overflow:hidden;background:var(--panel);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.main{position:fixed;inset:auto 0 0;z-index:5;display:flex;overflow:hidden;background:var(--panel);padding:6px 4px calc(6px + var(--low))}
 .main button{flex:1;padding:4px 2px;font-size:15px;background:none;color:var(--ink);white-space:nowrap}.main button:not(.on){clip-path:none}[data-game=p3r] .main button{font-size:13.5px}
 .main button{position:relative;isolation:isolate}.main button.on,.main button.on:hover{background:none;color:var(--ongo);clip-path:none}.main .on:focus-visible{box-shadow:none;outline:3px solid var(--ring);outline-offset:-3px}
 .pill{position:absolute;inset:0;z-index:-1;background:var(--go);clip-path:var(--btn)}
-main{padding:14px 16px calc(116px + env(safe-area-inset-bottom));max-width:1320px;margin:auto}
+main{padding:14px 16px calc(116px + var(--low));max-width:1320px;margin:auto}
 .narrow{max-width:660px;margin:auto}main .narrow>h1,.planhead h1,main.narrow>h1{margin:12px 0}
 
 .card,.p-people,.p-plan{background:var(--panel);color:var(--ink);padding:20px;margin:18px 0}
@@ -81,7 +84,7 @@ main{padding:14px 16px calc(116px + env(safe-area-inset-bottom));max-width:1320p
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}h2+.row,.stats .row:first-child{border-top:0}
 .step{display:flex;align-items:center;flex:none}.step button{width:50px;padding:0;font-size:24px;line-height:1}.step output{width:56px;text-align:center;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums lining-nums}.step small{display:inline}
 .pick{display:grid;grid-template-columns:2fr 1fr;gap:12px}.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.sticky{position:sticky;bottom:12px;z-index:2}.sticky button{width:100%}
+.sticky{position:sticky;bottom:calc(12px + var(--low));z-index:2}.sticky button{width:100%}
 
 /* Getting progress in and out */
 .notice{background:var(--panel);color:var(--ink);border-left:8px solid var(--go);padding:12px 16px;font-weight:700}
@@ -109,7 +112,7 @@ main{padding:14px 16px calc(116px + env(safe-area-inset-bottom));max-width:1320p
 .d>div{padding:4px 8px;overflow-wrap:anywhere}.d .link{font-weight:700}.d .link small{font-weight:400}.d .stat,.d .buffer,.d .free,.d .none{color:var(--dim)}.d .hit,.d .hit small{background:var(--hit);color:var(--onhit)}
 .d .auto{grid-column:2/-1;color:var(--dim)}.notice.auto{font-weight:400}.dates{list-style:none;margin:0;padding:0}.dates li{display:grid;grid-template-columns:118px 1fr;margin:6px 0}
 .rank{border-top:1px solid var(--line);padding:6px 0}.rank ol{margin:8px 0;padding-left:26px}.rank li{margin:6px 0}.pts{color:var(--bad);white-space:nowrap}
-.hang{display:flex;flex-direction:column;min-height:100vh;max-width:760px;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.hang{display:flex;flex-direction:column;min-height:100vh;max-width:760px;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(20px + var(--low))}
 .say{flex:1;display:flex;flex-direction:column;justify-content:center;background:var(--next);color:var(--nink);padding:22px;margin:16px 0}.say button:not(.go){background:var(--nink);color:var(--next)}.say .pts{color:inherit}.say small{color:var(--ndim)}
 .line{font:400 clamp(28px,8vw,46px)/1.15 var(--head);margin:14px 0 22px}.hang .act button{flex:1 1 180px}
 .board>section{display:none}.show-today .p-today,.show-people .p-people,.show-plan .p-plan{display:block}
@@ -239,7 +242,7 @@ main{padding:14px 16px calc(116px + env(safe-area-inset-bottom));max-width:1320p
 .c-p4g>div{background:#17130c;color:#ffd900;border:solid;border-width:14px 0;border-image:linear-gradient(90deg,var(--bars)) 1;rotate:-3deg}
 
 @media(min-width:900px){
-  main{padding-bottom:56px}.games{justify-content:start;grid-template-columns:repeat(4,230px);padding-top:18px;padding-left:16px}
+  main{padding-bottom:calc(56px + var(--low))}.games{justify-content:start;grid-template-columns:repeat(4,230px);padding-top:18px;padding-left:16px}
   .main{position:static;max-width:1320px;margin:14px auto 0;background:none;overflow:visible;gap:6px;padding:0 16px}.main button{flex:none;padding:8px 22px;color:var(--on)}.main button.on,.main button.on:hover{color:var(--ink)}.pill{background:var(--panel)}.main .people,.main .plan,.narrowonly{display:none}
   .board{display:grid;grid-template-columns:minmax(400px,5fr) 7fr;gap:24px;align-items:start}.board>section{display:block!important;margin:0}.p-today{grid-column:1/-1}
   .hero{display:grid;grid-template-columns:360px 1fr;gap:56px;align-items:center;padding:10px 0 18px}.next .act button{flex:0 1 auto}.next{max-width:760px}
