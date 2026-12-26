@@ -137,7 +137,7 @@ docs/        where the facts come from, and how saves are laid out
 
 ## Credits
 
-Made by [jawakar01](https://github.com/jawakar01) with help from [Claude](https://claude.com/claude-code), an AI by Anthropic.
+Made by [jawakar01](https://github.com/jawakar01) with help from [Claude](https://claude.com/claude-code).
 
 <details>
 <summary>Guides, tools, fonts and logos this project uses</summary>
