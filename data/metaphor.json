@@ -1,7 +1,7 @@
 {
   "id": "metaphor",
   "title": "Metaphor: ReFantazio",
-  "bond": "Follower",
+  "bond": "Bond",
   "maxRank": 8,
   "weekdays": false,
   "start": "2024-06-06",

@@ -91,7 +91,7 @@ It starts from the date, your stats and your ranks. It walks through every free 
 <details>
 <summary><b>Can I just look up answers?</b></summary>
 
-Yes. Choose **Show me the answers** on the first screen. You don't need a save or a date.
+Yes. Pick your game, then choose **Show me the Confidant answers** on the first screen. It says Social Link or Bond for the other games. You don't need a save or a date.
 </details>
 
 ## Good to know

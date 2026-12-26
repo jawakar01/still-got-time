@@ -34,6 +34,8 @@ const esc = (s: unknown) => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt
 const nice = (d: string) => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1]}`;
 const time = (s: string) => s === "day" ? "daytime" : "evening";
 const link = (id: string) => G().links.find(l => l.id === id)!;
+/** Each game has its own word: Confidant, Social Link or Bond. */
+const answersName = () => `${G().bond} answers`;
 /** Some people spoil the story just by being listed, so they stay hidden until met or until names are turned on. */
 const hidden = (l: Link) => !!l.spoiler && !st.names && !(S().ranks[l.id] > 0);
 const label = (l: Link) => hidden(l) ? `Hidden person (${l.arcana})` : l.name;
@@ -135,7 +137,7 @@ function startScreen(): string {
       : `${open ? "" : `<p class="lead">${web || !phone ? "I can't open saves from this game yet, so tell me where you are. It takes about two minutes." : "Scan the code from your PC, or tell me where you are."}</p>`}
         <div class="choices">${phone && !web ? button("scan", "Scan from my PC", "go big") : ""}${open ? fileButton("Open a save file", phone && !web ? "" : "go big") : ""}${type}${phone && web ? button("scan", "Scan from my PC") : ""}</div>
         ${web ? webHelp() : phone ? `<p class="small">To scan, open Still Got Time on your PC and choose "Send to my phone".${open ? " Playing on a console? Type it in, it takes about two minutes." : ""}</p>` : ""}`}
-    ${back() || `<section class="card"><h2>Only want the answers?</h2><p>You don't need a save or a date for those.</p>${button("justanswers", "Show me the answers")}</section>`}<p class="small">Unofficial fan project. Not connected to Atlus or Sega.</p></main>`;
+    ${back() || `<section class="card"><h2>Only want the ${answersName()}?</h2><p>You don't need a save or a date for those.</p>${button("justanswers", `Show me the ${answersName()}`)}</section>`}<p class="small">Unofficial fan project. Not connected to Atlus or Sega.</p></main>`;
 }
 function sendScreen(): string {
   const s = S(); let code = ""; try { code = encodeQR(toCode(G(), s), "svg", { ecc: "medium", border: 3 }); } catch { /* handled below */ }
@@ -286,9 +288,9 @@ const answerList = (id: string, a: Answers[string]) => `${Array.from({ length: G
 /** Works with or without a save. Without one there is just nothing to say about where you are. */
 function answersView(): string {
   const g = G(), has = !!st.saves[st.cur];
-  if (!st.answers) return `<div class="narrow"><h1>${big("Answers are hidden")}</h1><p class="lead">Some people like to choose for themselves. The plan works either way.</p><p>If you want to know the best thing to say at each rank, turn them on here.</p>${button("answers", "Show answers", "go big")}</div>`;
+  if (!st.answers) return `<div class="narrow"><h1>${big(`${answersName()} are hidden`)}</h1><p class="lead">Some people like to choose for themselves. The plan works either way.</p><p>If you want to know the best thing to say at each rank, turn them on here.</p>${button("answers", "Show answers", "go big")}</div>`;
   const all = loaded[g.id];
-  return `<div class="narrow"><div class="planhead"><h1>${big("Answers")}</h1>${button("answers", "Hide answers")}</div><p class="small">${POINTS[g.id]} Tap a person, then a rank.</p>${namesToggle()}
+  return `<div class="narrow"><div class="planhead"><h1>${big(answersName())}</h1>${button("answers", "Hide answers")}</div><p class="small">${POINTS[g.id]} Tap a person, then a rank.</p>${namesToggle()}
     ${!all ? "<p>Loading.</p>" : g.links.map(l => { const a = all[l.id], r = rankOf(S(), l), open = openRanks.has(l.id);
       return `<div class="person"><button class="name" data-a="who" data-id="${l.id}" aria-expanded="${open}"><b>${esc(label(l))}</b><small>${hidden(l) ? esc(l.arcana) : !a ? "Not added yet" : has ? `You're at rank ${r}` : esc(l.arcana)}</small></button>
         ${!open ? "" : `<div class="more">${hidden(l) ? `<p>${UNHIDE}</p>` : `${bring(l)}${!a ? missing() : answerList(l.id, a)}`}</div>`}</div>`; }).join("") + storyList(all)}</div>`;
@@ -308,7 +310,7 @@ function settings(): string {
   return `<div class="narrow"><h1>${big("Settings")}</h1><section class="card"><h2>Today's date</h2>${datePicker(s)}</section><section class="card"><h2>Your stats</h2>${statList()}</section>
     <section class="card"><h2>Your progress</h2><p class="small">${phone ? "Bring it over from your PC, or open a save again." : "Load a newer save, or take your plan to your phone."}</p><div class="act">${button("start", phone ? "Scan or load again" : "Load a newer save")}${phone ? "" : button("send", "Send to my phone")}</div>
       <h3>Just testing, or typed something wrong?</h3><p class="small">This clears your ${esc(g.title)} date, stats and ranks from this app, so you can put in the real ones. The save file in your game stays as it is. You can undo it.</p>${button("reset", "Start over", "big")}</section>
-    <section class="card"><h2>Spoilers</h2>${namesToggle()}${toggle("answers", st.answers, "Show answers")}</section>
+    <section class="card"><h2>Spoilers</h2>${namesToggle()}${toggle("answers", st.answers, `Show ${answersName()}`)}</section>
     <section class="card"><h2>What the plan assumes</h2><p class="small">These are estimates. Change them to match how you play.</p>
       <label>How hangouts go<select data-c="pace">${pace.map(([v, t]) => `<option value="${v}" ${v === s.pace ? "selected" : ""}>${t}</option>`).join("")}</select></label>
       <label>Study sessions to raise a stat once<input data-c="sessions" type="number" inputmode="numeric" min="1" max="20" value="${s.statSessions}"></label>
