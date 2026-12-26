@@ -23,10 +23,7 @@ Pick your save, and the app plans every free day you have left. It works offline
 
 ## What you get
 
-| Who's left | Every day planned | Matching Personas | What to say |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/images/people.webp" alt="A list of people, their rank, and the day to finish them by" width="210"> | <img src="docs/images/plan.webp" alt="A calendar with a job for each free slot" width="210"> | <img src="docs/images/personas.webp" alt="A list of Personas with a way to make each one" width="210"> | <img src="docs/images/answers.webp" alt="The best answers for each rank" width="210"> |
-| See who is most urgent and when to finish them | See what to do each daytime and evening | See which Personas to carry and how to make them | Get the best answers for each rank |
+![Four screens. Who is left and when to finish them, a plan for every day, Personas that match a person and how to make them, and the best answers for each rank](docs/images/features.webp)
 
 - **Your next move, with the reason.** The first screen says what to do right now and why.
 - **Full steps for the hard ones.** Caroline & Justine and Margaret ask for certain Personas. Each rank has the recipe.
