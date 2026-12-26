@@ -8,6 +8,10 @@
 </p>
 
 <p align="center">
+  <a href="https://jawakar01.github.io/still-got-time/"><img src="docs/images/open-web.png" alt="Use it in your browser" width="290"></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/jawakar01/still-got-time/releases/latest/download/StillGotTime.exe"><img src="docs/images/download-windows.png" alt="Download for Windows" width="290"></a>
   &nbsp;
   <a href="https://github.com/jawakar01/still-got-time/releases/latest/download/StillGotTime.apk"><img src="docs/images/download-android.png" alt="Download for Android" width="290"></a>
@@ -19,7 +23,7 @@
 
 ![Demo: open a save, see the plan, look up answers and Personas, then switch between the four games](docs/images/demo.webp)
 
-Pick your save, and the app plans every free day you have left. It works offline, and it never changes your save. The saves in these pictures are made up.
+Pick your save, and the app plans every free day you have left. The apps work offline, and nothing ever changes your save. The saves in these pictures are made up.
 
 ## What you get
 
@@ -44,6 +48,10 @@ Pick your save, and the app plans every free day you have left. It works offline
 Bonds that only move with the story aren't counted here, but the app shows them too. Playing on a console? Type in your date, stats and ranks. It takes about two minutes.
 
 ## Get started
+
+**In your browser**
+
+Open [the web version](https://jawakar01.github.io/still-got-time/) on any PC or phone. Open your save or type in where you are. The page tells you where Steam keeps your saves. Your save is read on your device and isn't uploaded.
 
 **On Windows**
 
@@ -91,7 +99,7 @@ Yes. Choose **Show me the answers** on the first screen. You don't need a save o
 This is an early version.
 
 - Reading saves has only been tested with made-up files, not real ones. Check the values it shows before you use the plan. Persona 4 Golden needs the most care.
-- The Android app has only been tested on a pretend phone so far.
+- The Android app has only been tested on a pretend phone so far, and the web version hasn't been tried in Safari.
 - The Persona recipes follow each game's fusion rules, but they haven't been tried in the real games.
 - In Persona 4 Golden, only one of Dojima and Nanako is home each evening, and no guide lists every night. The plan can name the wrong one.
 - The Persona 5 Royal plan stops on 22 December, so the third semester isn't covered.
@@ -117,7 +125,7 @@ npm run build
 | `npm run build` | Makes the screens in `dist/` |
 | `npx tauri build --no-bundle` | Makes the Windows app. This also needs [Rust](https://rustup.rs) |
 
-GitHub makes both apps with [this workflow](.github/workflows/apps.yml).
+GitHub makes both apps with [this workflow](.github/workflows/apps.yml) and the web version with [this one](.github/workflows/website.yml).
 
 ```
 data/        dates, ranks, answers and Personas for each game

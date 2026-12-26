@@ -25,8 +25,8 @@ const app = document.getElementById("app")!;
 /** Screens in front of the plan: how to begin, checking the values, sending to the phone, scanning, and answers without a plan. */
 type Panel = { at: "start" } | { at: "form"; from: "type" | "save" | "scan"; unsure?: boolean; early?: boolean } | { at: "send" } | { at: "scan" } | { at: "answers" };
 let panel: Panel | null = null, notice = "";
-const tauri = (window as any).__TAURI__, phone = /Android/.test(navigator.userAgent), pc = !!tauri && !phone;
-document.documentElement.classList.toggle("android", phone); // makes room for Android's own buttons, see --low in style.css
+const tauri = (window as any).__TAURI__, web = !tauri, phone = (web ? /Android|iPhone/ : /Android/).test(navigator.userAgent), pc = !!tauri && !phone;
+document.documentElement.classList.toggle("android", phone && !web); // makes room for Android's own buttons, see --low in style.css
 const G = () => games[st.cur], checking = () => panel?.at === "form";
 /** The values on screen. While someone checks new ones, their old progress stays untouched. */
 const S = () => (checking() ? null : st.saves[st.cur]) ?? (drafts[st.cur] ??= blank(G())), ready = () => !!st.saves[st.cur] && !checking();
@@ -116,13 +116,25 @@ const fileButton = (text: string, cls = "") => `<label class="file ${cls}"><inpu
 const note = () => notice ? `<p class="notice" role="alert">${esc(notice)}</p>` : "";
 /** Two ways out: back to the plan if there is one, otherwise the game tabs above are enough. */
 const back = () => st.saves[st.cur] ? button("closepanel", "Back to my plan", "quiet") : "";
+/** A website can't look for saves, so it says where they are. */
+const FOLDERS: Record<string, [path: string, then: string]> = {
+  p5r: ["%APPDATA%\\SEGA\\P5R\\Steam", "Open the folder with the long number, then \"savedata\". Each DATA folder is one save slot. Choose the DATA.DAT file inside."],
+  p3r: ["%APPDATA%\\SEGA\\P3R\\Steam", "Open the folder with the long number. Each SaveData file is one save slot."],
+  p4g: ["%ProgramFiles(x86)%\\Steam\\userdata", "Open the folder with the number, then \"1113000\", then \"remote\". Each data file, like data0001.bin, is one save slot."] };
+const DOWNLOADS = "https://github.com/jawakar01/still-got-time/releases/latest";
+function webHelp(): string {
+  const f = FOLDERS[G().id];
+  return `${f ? `<details class="where"><summary>Where is my save?</summary>${phone ? "<p>Steam keeps it on your PC, so it's easiest to open this page there.</p>" : ""}<ol><li>On your PC, press the Windows key and R together.</li><li>Paste this and press Enter:<code>${esc(f[0])}</code></li><li>${esc(f[1])}</li></ol></details>` : ""}
+    ${f ? `<p class="small">Your save is read on this device and isn't uploaded anywhere. Playing on a console? Type it in, it takes about two minutes.</p>` : ""}
+    ${/iPhone/.test(navigator.userAgent) ? "" : `<p class="small">${phone ? "There is also an Android app that works offline." : "The Windows app finds your Steam saves for you and works offline."} ${button("open", "Get the app", "quiet", { id: DOWNLOADS })}</p>`}`;
+}
 function startScreen(): string {
-  const g = G(), open = CAN_OPEN(g), type = button("type", "I'll type it in myself", open || phone ? "" : "go big");
-  return `<main class="narrow start"><h1>${big("Where are you?")}</h1>${note()}${!st.saves[st.cur] && st.cleared[st.cur] ? `<div class="notice again" role="status"><p>All clear. Now put in your real ${esc(g.title)} progress. The save file in your game wasn't touched.</p>${button("unreset", "Undo")}</div>` : ""}
+  const g = G(), open = CAN_OPEN(g), type = button("type", "I'll type it in myself", open || (phone && !web) ? "" : "go big");
+  return `<main class="narrow start"><h1>${big("Where are you?")}</h1>${web && !st.saves[st.cur] ? `<p class="lead">Tell me how far you are in ${esc(g.title)}. I'll tell you if you can still max everyone, and plan every free day you have left.</p>` : ""}${note()}${!st.saves[st.cur] && st.cleared[st.cur] ? `<div class="notice again" role="status"><p>All clear. Now put in your real ${esc(g.title)} progress. The save file in your game wasn't touched.</p>${button("unreset", "Undo")}</div>` : ""}
     ${pc && open ? `<section class="card">${slotList()}</section><div class="act">${fileButton("Choose a file")}${type}</div>`
-      : `${open ? "" : `<p class="lead">${pc || !phone ? "I can't open saves from this game yet, so tell me where you are. It takes about two minutes." : "Scan the code from your PC, or tell me where you are."}</p>`}
-        <div class="choices">${phone ? button("scan", "Scan from my PC", "go big") : ""}${open ? fileButton("Open a save file", phone ? "" : "go big") : ""}${type}</div>
-        ${phone ? `<p class="small">To scan, open Still Got Time on your PC and choose "Send to my phone".${open ? " Playing on a console? Type it in, it takes about two minutes." : ""}</p>` : ""}`}
+      : `${open ? "" : `<p class="lead">${web || !phone ? "I can't open saves from this game yet, so tell me where you are. It takes about two minutes." : "Scan the code from your PC, or tell me where you are."}</p>`}
+        <div class="choices">${phone && !web ? button("scan", "Scan from my PC", "go big") : ""}${open ? fileButton("Open a save file", phone && !web ? "" : "go big") : ""}${type}${phone && web ? button("scan", "Scan from my PC") : ""}</div>
+        ${web ? webHelp() : phone ? `<p class="small">To scan, open Still Got Time on your PC and choose "Send to my phone".${open ? " Playing on a console? Type it in, it takes about two minutes." : ""}</p>` : ""}`}
     ${back() || `<section class="card"><h2>Only want the answers?</h2><p>You don't need a save or a date for those.</p>${button("justanswers", "Show me the answers")}</section>`}<p class="small">Unofficial fan project. Not connected to Atlus or Sega.</p></main>`;
 }
 function sendScreen(): string {
@@ -215,7 +227,7 @@ function today(p: Plan): string {
       ${x.kind === "buffer" ? `<p class="small">Time set aside for dungeons. If you don't need it, see a friend instead.</p>` : ""}
       ${x.kind === "link" ? button("hangout", "I'm meeting them now", "", { id: x.id }) : ""}
       <div class="act">${button("done", "Done, next slot", "go", {}, p.steps.length < 2)}${button("skip", "I did something else", "", {}, p.steps.length < 2)}</div>`}</div>${x ? comingUp(p) : ""}</div>
-    ${storyNote()}${button("undo", "Undo", "quiet undo", {}, !history.length)}${pc ? button("send", "Send to my phone", "quiet undo") : ""}${button("start", phone ? "Scan or load again" : "Load a newer save", "quiet undo")}</section></div>${yearStrip(p)}`;
+    ${storyNote()}${button("undo", "Undo", "quiet undo", {}, !history.length)}${phone ? "" : button("send", "Send to my phone", "quiet undo")}${button("start", phone ? "Scan or load again" : "Load a newer save", "quiet undo")}</section></div>${yearStrip(p)}`;
 }
 
 function waiting(l: Link, r: number, s: Save): string {
@@ -389,7 +401,7 @@ async function camera() {
     if (mine !== cameraTry || done) off(); else cameraOff = off;
   } catch (e) {
     if (mine === cameraTry) console.warn("camera", (e as Error).name);
-    if (mine === cameraTry) say((e as Error).name === "NotAllowedError" ? "Your phone isn't letting this app use the camera. Allow it in your phone's settings under Apps, or go back and type it in." : "I couldn't start the camera. Go back and type it in, or open a save file.");
+    if (mine === cameraTry) say((e as Error).name === "NotAllowedError" ? `Your phone isn't letting this ${web ? "page use the camera. Allow it in your browser's settings" : "app use the camera. Allow it in your phone's settings under Apps"}, or go back and type it in.` : "I couldn't start the camera. Go back and type it in, or open a save file.");
   }
 }
 
