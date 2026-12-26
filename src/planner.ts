@@ -18,9 +18,14 @@ export interface Link {
   closed?: string[];
   /** Days between visits, when it is more than one. */
   gap?: number;
+  /** Ranks that don't come from points, so a matching Persona does nothing. */
+  noPersona?: boolean;
+  /** Things to do or bring, one after another. */
+  steps?: string[];
 }
 /** A bond that needs no free time. Each rank has a date, or words for the moment it happens. */
-export interface Auto { id: string; name: string; arcana: string; spoiler?: boolean; ranks: Record<string, string>; note?: string }
+/** `ranks` holds a day, or words for what the rank takes. `from` is the first day, when rank 1 is written in words. */
+export interface Auto { id: string; name: string; arcana: string; spoiler?: boolean; from?: string; ranks: Record<string, string>; note?: string }
 export interface Game {
   id: string; title: string; bond: string; maxRank: number; weekdays: boolean; start: string; end: string;
   statMax: number; stats: string[]; statSessions: number; reserve: number; perfectPace: number;

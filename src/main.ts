@@ -6,6 +6,7 @@ import { fromCode, toCode } from "./share.ts";
 import { startCamera } from "./scan.ts";
 import type { Found } from "./saves.ts";
 import encodeQR from "qr";
+import personas from "../data/personas.json";
 
 type Tab = "today" | "people" | "plan" | "answers" | "settings";
 const KEY = "still-got-time";
@@ -37,7 +38,7 @@ const link = (id: string) => G().links.find(l => l.id === id)!;
 const hidden = (l: Link) => !!l.spoiler && !st.names && !(S().ranks[l.id] > 0);
 const label = (l: Link) => hidden(l) ? `Hidden person (${l.arcana})` : l.name;
 /** Story bonds follow the same rule: hidden until the day they begin. */
-const shy = (a: Auto) => !!a.spoiler && !st.names && !(S().date >= (a.ranks[1] ?? "9"));
+const shy = (a: Auto) => !!a.spoiler && !st.names && !(S().date >= (a.from ?? a.ranks[1] ?? "9"));
 const autoName = (a: Auto) => shy(a) ? `Hidden person (${a.arcana})` : a.name;
 type StoryRank = ReturnType<typeof storyRanks>[number];
 const storyText = (x: StoryRank) => { const a = G().auto.find(y => y.id === x.id), n = a ? autoName(a) : label(link(x.id)); return x.from ? `${n} goes from rank ${x.from} to ${x.to}` : `${n} starts at rank ${x.to}`; };
@@ -173,17 +174,32 @@ function yearStrip(p: Plan): string {
       ${m === now ? `<p class="today">Today, ${nice(s.date)}</p>` : ""}${rows.length ? `<ul>${rows.map(r => r.html).join("")}</ul>` : ""}</li>`; }).join("")}</ol></section>`;
 }
 
+/** Name, level, how to make it, and what has to happen first ("max": this bond at rank 10). */
+type Persona = [string, number, string, string?];
+const ofArcana = (arcana: string) => (personas as unknown as Record<string, Record<string, Persona[]>>)[G().id]?.[arcana] ?? [];
+const an = (word: string) => `${/^[AEIOU]/.test(word) ? "an" : "a"} ${word}`;
+/** One line for the moment before a hangout: which Personas to have with you. */
+const carry = (l: Link) => { const few = ofArcana(l.arcana).filter(p => !p[3]).slice(0, 3).map(p => p[0]); return hidden(l) || l.noPersona || !few.length ? "" : `<p class="small">Carry ${an(l.arcana)} Persona, like ${esc(few.slice(0, -1).join(", "))} or ${esc(few.at(-1))}.</p>`; };
+const reward = (arcana: string) => { const p = ofArcana(arcana).find(x => x[3] === "max"); return p ? `<p>Rank 10 lets you make ${esc(p[0])}, level ${p[1]}.</p>` : ""; };
+/** Every Persona that matches someone, lowest level first, with an easy way to make each. */
+function bring(l: Link): string {
+  const all = ofArcana(l.arcana), key = `bring:${l.id}`, on = openRanks.has(key); if (!all.length) return "";
+  return `<div class="rank"><button data-a="who" data-id="${key}" aria-expanded="${on}">${esc(l.arcana)} Personas</button>${!on ? "" : `<p>${l.noPersona ? "A matching Persona isn't needed here. Their ranks don't come from points." : `Have one of these with you when you meet ${esc(l.name)}, and good answers count for more. The level doesn't matter, so the easiest one will do.`}</p>
+    <ul class="makes">${all.map(([n, level, how, when]) => `<li><b>${esc(n)}</b> <span>level ${level}</span><small>${esc(how.replace(/^s/, "S").replace(/^e/, "E").replace(/^y/, "Y"))}${when ? `. Only ${esc(when === "max" ? "after this bond is at rank 10" : when)}` : ""}</small></li>`).join("")}</ul>
+    <p class="small">You can only make a Persona up to your own level. Paid extra Personas are left out, but they count too.${G().id === "p4g" ? " Special ones open on 20 July." : ""}</p>${reward(l.arcana)}`}</div>`;
+}
+
 /** The next ranks that need no free time, so nobody spends a day trying to get them. */
 function storyNote(): string {
   const s = S(), next = storyRanks(G()).filter(x => x.date >= s.date), same = next.filter(x => x.date === next[0].date);
   return next.length ? `<p class="notice auto">Happens by itself ${next[0].date === s.date ? "today" : `on ${nice(next[0].date)}`}: ${esc(listed(same.map(storyText)))}.</p>` : "";
 }
 /** Bonds that need no free time, with the day each rank comes. Their answers show up here too, for the few that have any. */
-function storyList(all: Answers = {}): string {
+function storyList(all?: Answers): string {
   const g = G(), has = !!st.saves[st.cur], now = S().date;
-  return `<h3>These go up by themselves <span>${g.auto.length}</span></h3><p class="small">You don't need to spend free time on them.</p>${g.auto.map(a => { const key = `auto:${a.id}`, open = openRanks.has(key), rows = Object.entries(a.ranks), next = rows.find(([, w]) => w > now && w[0] < "A");
+  return `<h3>No free time needed <span>${g.auto.length}</span></h3><p class="small">${G().id === "p3r" ? "The story raises these for you." : "The story raises most of these for you. Tap one to see if it needs anything."}</p>${g.auto.map(a => { const key = `auto:${a.id}`, open = openRanks.has(key), rows = Object.entries(a.ranks), next = rows.find(([, w]) => w > now && w[0] < "A");
     return `<div class="person ${open ? "open" : ""}"><button class="name" data-a="who" data-id="${key}" aria-expanded="${open}"><b>${esc(autoName(a))}</b><small>${esc(a.arcana)}${has && next ? ` · rank ${next[0]} on ${nice(next[1])}` : ""}</small></button>
-      ${!open ? "" : `<div class="more">${shy(a) ? `<p>${UNHIDE}</p>` : `${rows.length ? `<ul class="dates">${rows.map(([k, w], i) => `<li><b>${i ? `Rank ${rows[i - 1][0]} to ${k}` : `Rank ${k}`}</b> ${esc(w[0] < "A" ? nice(w) : w)}</li>`).join("")}</ul>` : ""}${a.note ? `<p>${esc(a.note)}</p>` : ""}${all[a.id] ? answerList(a.id, all[a.id]) : ""}`}</div>`}</div>`; }).join("")}`;
+      ${!open ? "" : `<div class="more">${shy(a) ? `<p>${UNHIDE}</p>` : `${rows.length ? `<ul class="dates">${rows.map(([k, w], i) => `<li><b>${i ? `Rank ${rows[i - 1][0]} to ${k}` : `Rank ${k}`}</b> ${esc(w[0] < "A" ? nice(w) : w)}</li>`).join("")}</ul>` : ""}${a.note ? `<p>${esc(a.note)}</p>` : ""}${reward(a.arcana)}${all?.[a.id] ? answerList(a.id, all[a.id]) : ""}${!all && rows.some(([, w]) => / with [A-Z][^\d]*$/.test(w)) ? `<p>The Answers screen has the steps for each one.</p>` : ""}`}</div>`}</div>`; }).join("")}`;
 }
 
 function today(p: Plan): string {
@@ -194,7 +210,7 @@ function today(p: Plan): string {
   const same = x && x.date === s.date && x.slot === s.slot;
   return `<div class="hero">${calendar(s)}<section class="verdict"><h1 aria-live="polite">${big(p.ok ? "Yes, you can still max everyone" : `You can still max ${total - n} of ${total}`)}</h1><p class="lead">${sub}</p>
     <div class="next"><div class="step-now">${!x ? `<h2>That's the last day</h2><p>Nothing left to plan. Nice run.</p>` : `<p class="when">${same ? "Do this now" : `Your next free time: ${nice(x.date)}, ${time(x.slot)}`}</p>
-      <h2 class="${x.kind}">${esc(stepTitle(x))}</h2>${stepDetail(x) ? `<p class="lead">${esc(stepDetail(x))}</p>` : ""}${why(p) ? `<p class="why">${esc(why(p))}</p>` : ""}${x.kind === "link" && !hidden(link(x.id)) && link(x.id).note ? `<p class="small">${esc(link(x.id).note)}</p>` : ""}
+      <h2 class="${x.kind}">${esc(stepTitle(x))}</h2>${stepDetail(x) ? `<p class="lead">${esc(stepDetail(x))}</p>` : ""}${why(p) ? `<p class="why">${esc(why(p))}</p>` : ""}${x.kind === "link" && !hidden(link(x.id)) && link(x.id).note ? `<p class="small">${esc(link(x.id).note)}</p>` : ""}${x.kind === "link" ? carry(link(x.id)) : ""}
       ${x.kind === "buffer" ? `<p class="small">Time set aside for dungeons. If you don't need it, see a friend instead.</p>` : ""}
       ${x.kind === "link" ? button("hangout", "I'm meeting them now", "", { id: x.id }) : ""}
       <div class="act">${button("done", "Done, next slot", "go", {}, p.steps.length < 2)}${button("skip", "I did something else", "", {}, p.steps.length < 2)}</div>`}</div>${x ? comingUp(p) : ""}</div>
@@ -215,7 +231,7 @@ function person(l: Link, miss?: Miss, doneBy?: string): string {
   return `<div class="person ${open ? "open" : ""}"><button class="name" data-a="select" data-id="${l.id}" aria-expanded="${open}"><b>${esc(label(l))}${fav ? ` <em>Must finish</em>` : ""}</b>
       <small>${[esc(l.arcana), r < t && l.deadline ? `finish by ${nice(deadlineOf(g, l))}` : "", doneBy ? `planned for ${nice(doneBy)}` : "", esc(wait)].filter(Boolean).join(" · ")}</small>
       ${miss ? `<small class="bad">${esc(miss.why)}. Gets to rank ${miss.reached}.</small>` : ""}</button>${stepper("rank", l.id, r, 0, t, label(l))}
-    ${open ? `<div class="more">${hidden(l) ? `<p>Turn on names in Settings to see more.</p>` : `<p>${esc(about)}${l.rain === "no" ? " Not when it rains." : ""}</p>${l.freeFirst ? `<p>${byItself(l)}</p>` : ""}${l.note ? `<p>${esc(l.note)}</p>` : ""}${l.check ? `<p><b>Not sure:</b> ${esc(l.check)}</p>` : ""}`}
+    ${open ? `<div class="more">${hidden(l) ? `<p>Turn on names in Settings to see more.</p>` : `<p>${esc(about)}${l.rain === "no" ? " Not when it rains." : ""}</p>${l.freeFirst ? `<p>${byItself(l)}</p>` : ""}${l.note ? `<p>${esc(l.note)}</p>` : ""}${l.steps ? `<ol>${l.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}${l.check ? `<p><b>Not sure:</b> ${esc(l.check)}</p>` : ""}${bring(l)}`}
       ${button("fav", fav ? "Stop putting them first" : "Must finish this person", "", { id: l.id })} ${button("days", "See their days", "narrowonly", { id: l.id })}</div>` : ""}</div>`;
 }
 function people(p: Plan): string {
@@ -262,12 +278,12 @@ function answersView(): string {
   return `<div class="narrow"><div class="planhead"><h1>${big("Answers")}</h1>${button("answers", "Hide answers")}</div><p class="small">${POINTS[g.id]} Tap a person, then a rank.</p>${namesToggle()}
     ${!all ? "<p>Loading.</p>" : g.links.map(l => { const a = all[l.id], r = rankOf(S(), l), open = openRanks.has(l.id);
       return `<div class="person"><button class="name" data-a="who" data-id="${l.id}" aria-expanded="${open}"><b>${esc(label(l))}</b><small>${hidden(l) ? esc(l.arcana) : !a ? "Not added yet" : has ? `You're at rank ${r}` : esc(l.arcana)}</small></button>
-        ${!open ? "" : `<div class="more">${hidden(l) ? `<p>${UNHIDE}</p>` : !a ? missing() : answerList(l.id, a)}</div>`}</div>`; }).join("") + storyList(all)}</div>`;
+        ${!open ? "" : `<div class="more">${hidden(l) ? `<p>${UNHIDE}</p>` : `${bring(l)}${!a ? missing() : answerList(l.id, a)}`}</div>`}</div>`; }).join("") + storyList(all)}</div>`;
 }
 function hangoutView(): string {
   const l = link(hangout!.id), r = rankOf(S(), l), to = r + 1, list = st.answers ? loaded[G().id]?.[l.id]?.ranks[to] : undefined, at = Math.min(hangout!.at, (list?.length ?? 1) - 1), hide = hidden(l);
   const need = l.gates.filter(q => q.rank === to && !q.closed).map(q => q.slot ? `to go in the ${time(q.slot)}` : q.stat ? `${q.stat} ${q.level}` : q.from ? `${nice(q.from)} or later` : `${label(link(q.link!))} at rank ${q.min}`);
-  return `<main class="hang"><div class="planhead"><div><h2>${esc(label(l))}</h2><p>Rank ${r} to ${to}</p></div>${button("leave", "Close")}</div>
+  return `<main class="hang"><div class="planhead"><div><h2>${esc(label(l))}</h2><p>Rank ${r} to ${to}</p>${carry(l)}</div>${button("leave", "Close")}</div>
     <div class="say">${!st.answers ? `${need.length ? `<p class="lead">You need ${esc(need.join(" and "))}.</p>` : `<p class="lead">Nothing special needed for this rank.</p>`}<p>Answers are hidden.</p>${button("answers", "Show answers", "big")}`
       : hide || !list ? (hide ? "<p>Turn on names in Settings to see this person.</p>" : missing())
       : `<p class="when">Question ${at + 1} of ${list.length}</p><p class="line">${option(list[at])}</p><div class="act">${button("prev", "Back", "", {}, at === 0)}${button("nextq", "Next question", "go big", {}, at >= list.length - 1)}</div>`}</div>

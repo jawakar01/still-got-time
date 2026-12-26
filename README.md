@@ -11,6 +11,7 @@ Unofficial fan project, not connected to Atlus or Sega.
 - **Plans the rest of your game.** You see who you can still max, what to do right now and why, and when each person gets finished.
 - **Reads your save.** On Windows it finds your Steam saves for Persona 5 Royal, Persona 4 Golden and Persona 3 Reload. On Android you pick the file yourself. For Metaphor, or on a console, you type in where you are. It only reads saves and never changes them.
 - **Tells you what to say.** Every person in all four games has answers for each rank, and you can read them without a save or a date.
+- **Helps with Personas.** For each person you see every Persona that matches them, its level and one easy way to make it. For Caroline & Justine and for Margaret, who ask for certain Personas, each rank has the full steps.
 - **Tells you what happens by itself.** Some bonds rank up with the story. You see which ones, and on which day.
 - **Starts over when you want.** "Remove my data" on the Today screen clears one game, and you can undo it.
 - **Moves to your phone.** The PC shows a QR code and the phone scans it. The code holds the game, date, time of day, stats and ranks, and nothing else.
@@ -39,6 +40,8 @@ It starts from the date, your stats and your ranks. It walks through every free 
 - Dates and free time: [Megami Tensei Wiki](https://megamitensei.fandom.com)
 - Requirements and answers, in our own words: [RPG Site](https://www.rpgsite.net), [Inverse](https://inverse.com), [ClutchPoints](https://clutchpoints.com), and for Persona 4 Golden the [Complete Social Link Schedule](https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735) by HayateButler
 - Persona 4 Golden's days are tested against the full walkthroughs on [SteamAH](https://steamah.com/persona-4-golden-100-walkthrough-day-by-day/) and [GameWith](https://gamewith.jp/persona4/540849)
+- Persona levels, skills and fusion rules: [megaten-fusion-tool](https://github.com/aqiu384/megaten-fusion-tool) by aqiu384, public domain. The twins' and Margaret's requests are checked against RPG Site, [Samurai Gamers](https://samurai-gamers.com/persona-5/strength-confidant-justine-caroline/), [SegmentNext](https://segmentnext.com/persona-5-strength-confidant) and [GamePretty](https://gamepretty.com/persona-4-golden-margaret-social-link-fusion-guide/)
+- More's tasks and Neuras's relics in Metaphor: [Sportskeeda](https://www.sportskeeda.com/esports/metaphor-refantazio-more-guide-how-to-unlock-bond-ranks-abilities), Gamer Guides and GameLeap
 - Reading saves: [Persona Save Lab](https://github.com/Luckyseer/p3r-save-editor) by Luckyseer, MIT licence, in `vendor/`. Where things are in Persona 4 Golden saves: [P4G Save Tool](https://github.com/fendevel/P4G-Save-Tool) and [p4g-32bit-to-switch](https://github.com/nnesu/p4g-32bit-to-switch), both MIT
 - QR codes: [qr](https://github.com/paulmillr/qr) by Paul Miller, MIT licence
 - Game logos: trademarks of Atlus and Sega, copies from Wikimedia Commons, in `assets/logos/`. The MIT licence below doesn't cover them.

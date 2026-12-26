@@ -235,15 +235,16 @@ source: https://www.rpgsite.net/feature/9824-persona-4-golden-endings-guide-how-
 R10: The choices on 3 December, in order: any | ask everyone to wait | say you're missing something | say it's about how they truly feel | say something bothers you | say again that you're missing something | tell them to calm down
 # seekers
 R4: On 5 December, say who you really suspect, then tell your friends. The guide below has the name
+; "A + B = C" is a fusion. A test checks each one against data/personas.json. Levels are what you need to be.
 # margaret
-source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
-R1: visit the Velvet Room from 19 May with Knowledge 3
-R2: Ippon-Datara with Sukukaja. Try Sylph with Archangel
-R3: Matador with Mahama. Try Unicorn with Yaksini
-R4: Gdon with Rampage. Try Ares with Unicorn
-R5: Neko Shogun with Bufula. Special fusion
-R6: Black Frost with Auto-Sukukaja. Special fusion
-R7: Yatagarasu with Megido. Special fusion
-R8: Yatsufusa with Mediarama. Special fusion
-R9: Ganesha with Tetrakarn. Try Cu Chulainn with Decarabia
-R10: Trumpeter with Mind Charge. Special fusion
+source: https://rpgsite.net/feature/9837-persona-4-golden-fusion-solutions-for-the-empress-social-link-margaret
+R1: Visit the Velvet Room from 19 May with Knowledge 3. You don't have to make anything yet
+R2: Make Sylph, level 11: Angel + Nata Taishi = Sylph. It already knows Sukukaja | Sylph + Archangel = Ippon-Datara, level 17. Pass on Sukukaja. Cu Sith or Lilim work in place of Archangel
+R3: Make Anzu: Valkyrie + Forneus = Anzu. Raise it from level 15 to 19, when it learns Mahama | Anzu + Berith = Matador, level 24. Pass on Mahama | Keep this Matador. You need him next
+R4: Raise Matador to level 27, or Ippon-Datara to level 21. Each of them learns Rampage then | Matador + Ippon-Datara = Gdon, level 31. Pass on Rampage | Another way: raise Ares to level 28, then Ares + Shiisaa = Gdon
+R5: Wait for 20 July, when special fusion opens | Anzu + Lilim = King Frost, level 22. He already knows Bufula | King Frost + Hua Po = Kusi Mitama. Pass on Bufula | You also need Mokoi + Sylph = Ara Mitama, Ara Mitama + Jack Frost = Nigi Mitama, and Senri + Lilim = Saki Mitama | Ara Mitama + Nigi Mitama + Kusi Mitama + Saki Mitama = Neko Shogun, level 32. Pass on Bufula
+R6: Raise Anzu to level 20, when it learns Auto-Sukukaja | Anzu + Sylph = Jack Frost. Pass on Auto-Sukukaja | You also need King Frost, Pixie, Ghoul, and Lamia + Queen Mab = Pyro Jack | Jack Frost + Pyro Jack + King Frost + Pixie + Ghoul = Black Frost, level 38. Pass on Auto-Sukukaja
+R7: Make Samael, level 36: Hua Po + Queen Mab = Samael. Raise him to level 39, when he learns Megido | Samael + Mothman = Yatagarasu, level 40. Pass on Megido | Another way: Taotie, level 35, already knows Megido. Taotie + Cu Sith = Ares, then Ares + Black Frost = Yatagarasu
+R8: Make Alraune, level 41: Gorgon + Setanta = Alraune. She already knows Mediarama | Alraune + Triglav = Narasimha, level 47. Pass on Mediarama | You also need Mothman, Hanuman + Leanan Sidhe = Thoth, Oni + Matador = Orthrus, and Matador + Rakshasa = Makami | Thoth + Orthrus + Makami + Narasimha + Mothman = Yatsufusa, level 49. Pass on Mediarama | Another way: raise Thoth to level 47, when he learns Mediarama himself
+R9: Get Kaiwan, level 24. It already knows Tetrakarn: Ghoul + Ukobach = Kaiwan | Kaiwan + Neko Shogun + Fuu-Ki = Ganesha, level 50. Pass on Tetrakarn. Queen Mab + Matador = Fuu-Ki | Another way: Decarabia, level 46, already knows Tetrakarn. Decarabia + Cu Chulainn = Ganesha
+R10: Raise Taotie from level 35 to 38, when it learns Mind Charge | You also need Matador, Cu Chulainn + Kurama Tengu = White Rider, Lilith + Raphael = Daisoujou, Cu Chulainn + Succubus = Pabilsag, and Okuninushi + Raja Naga = Taowu | Matador + White Rider + Daisoujou + Pabilsag + Taotie + Taowu = Trumpeter, level 67. Pass on Mind Charge

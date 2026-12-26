@@ -54,3 +54,18 @@ These can be changed in Settings.
 - Igor rank 6: third Palace (three sources) or fourth (R). Morgana rank 10: 23 December (W and two others) or 23 November (R). The first of each is used.
 - Persona 3 Reload: SEES rank 6 on 2 November, or 1 November on one site. The days for Pharos come from ClutchPoints and W.
 - Persona 4 Golden: Hisano's, Fox's and Marie's answers come mostly from R.
+
+## Personas and fusion
+Levels, skills and the fusion rules come from megaten-fusion-tool. A test works out every recipe in the app from those rules. The rules were first tried on recipes printed in guides: 20 of 20 pairs and 6 of 6 threes for Persona 4 Golden, 20 of 22 for Persona 5 Royal, 14 of 15 for Persona 3 Reload.
+- The Persona 5 Royal misses: one was only a different spelling (Kushinada-Hime). The other is RPG Site's Dakini + Pazuzu = Horus, which the rules say makes Ganesha. It is left out.
+- The Persona 3 Reload miss is Futsunushi + Lakshmi = Cybele, where the levels go past the top of the arcana. No recipe in the app relies on that case.
+- Each recipe also gives the same result with the paid extra Personas installed. None has been tried in the games themselves.
+- Lachesis: RPG Site also suggests Clotho + Stone of Scone. The rules, and a reader on Samurai Gamers, say that makes Atropos. Left out.
+- Anzu made from Flauros, so it has Dekaja at once, comes from the rules and not from a guide.
+- Caroline & Justine's last day: 22 December (SegmentNext) or 24 December (W). The earlier one is used.
+- Margaret's last day: no source found.
+- Skill cards: guides use one on Seth, and one says cards also work for Margaret. No source says they fail.
+- Matching Personas: Persona 3 Reload multiplies points by 1.5. RPG Site says having one in your stock is enough. No size was found for Persona 5 Royal.
+- Yoshida and Mishima: two guides say a matching Persona isn't needed.
+- No other Social Link or Confidant was found that asks for a certain Persona. Persona 3 Reload has none. Elizabeth's Persona requests there are not a Social Link.
+- Metaphor has no Personas. More's tasks agree in two sources. Sources give Neuras's last relics in different orders, so the app doesn't tie them to ranks.

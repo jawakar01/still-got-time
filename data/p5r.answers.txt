@@ -226,3 +226,16 @@ R7: +3 ask what she'd like | +3 any | +3 any | +3 (phone) say you're always behi
 R8: +3 guess the earth it grew in | +3 say it'll show him who she is, or that he'll love it | +3 cheer her on, or say she's amazing | +3 (phone) ask for some too
 R9: +3 say she'll do great, or to go all out | +3 say she's welcome, or that she was amazing | friends: say he saw two good friends. Romance: say you like her as well | +3 (phone) friends: say she sounds happy. Romance: say you miss her
 R10: any
+; "A + B = C" is a fusion. A test checks each one against data/personas.json. Levels are what you need to be.
+# twins
+source: https://samurai-gamers.com/persona-5/strength-confidant-justine-caroline/
+R1: Make Jack Frost, level 11: Silky + Berith = Jack Frost, or Kelpie + Succubus = Jack Frost | Use him in battle until he is level 12. He learns Mabufu by himself | Show him to the twins in the Velvet Room
+R2: Make Suzaku, level 16: Hua Po + Berith = Suzaku. It already knows Frei | Suzaku + Berith = Ame-no-Uzume. Pick Frei as a skill to pass on | Another way: Cait Sith + Succubus = Ame-no-Uzume, then use a Frei skill card on her. Makami turns into that card in the electric chair
+R3: Get the three you need: Berith, Angel + Jack-o'-Lantern = Eligor, and Apsaras + Slime = Orobas | Eligor, level 16, already knows Tarukaja | Berith + Eligor + Orobas = Flauros, level 19, in the special list. Pass on Tarukaja
+R4: Make Yaksini, level 20: Hua Po + Jack-o'-Lantern = Yaksini. She already knows Counter | Yaksini + Kelpie = Phoenix, level 21. Pass on Counter
+R5: Make Lamia, level 26: Nigi Mitama + Oni = Lamia. She already knows Rakukaja | Lamia + Silky = Setanta. Pass on Rakukaja | From here on, the twins let you pay to make Personas above your own level
+R6: Get Anzu with Dekaja. Either raise Anzu from level 25 to 28, or make it with the Flauros from rank 3, who knows Dekaja: Flauros + Nekomata = Anzu | You also need Angel + Arsene = Kodama and High Pixie + Orobas = Sudama | Anzu + Kodama + Sudama = Neko Shogun, level 30, in the special list. Pass on Dekaja
+R7: Make Principality, level 29: High Pixie + Onmoraki = Principality. It already knows Tetraja | Principality + Sandman = Thoth, level 36. Pass on Tetraja | Thoth + Anzu = Lachesis. Pass on Tetraja again | Another way: raise Clotho to level 28, when she learns Tetraja, then fuse her with the treasure Regent
+R8: Make Lilim, level 32: Clotho + Neko Shogun = Lilim | Raise her to level 34, when she learns Masukunda | Lilim + Anzu = Hecatoncheires, level 42. Pass on Masukunda
+R9: First finish the Mementos request The Lovesick Cyberstalking Girl. You can take it from 10 July | Raise Hariti from level 40 to 41, when she learns Samarecarm. To make her: Neko Shogun + Principality = Hariti | You also need Pixie and Orobas + Sandman = Pisaca | Pixie + Pisaca + Hariti = Bugs, level 49, in the special list. Pass on Samarecarm
+R10: Get a High Counter skill card from the Mementos request The Killer Who Cleans Up Trash, from 14 October | Make the four you need: Jack Frost + Kodama = Isis, Isis + Lamia = Thoth, Angel + Pixie = Anubis, and Fortuna + Girimehkala = Horus | Isis + Thoth + Anubis + Horus = Seth, level 51, in the special list. Use the card on him | Without the card: raise Dakini to level 52, when she learns High Counter, make Dakini + Ame-no-Uzume = Anubis, and pass it on twice
