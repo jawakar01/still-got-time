@@ -1,41 +1,141 @@
-# Still Got Time
+<p align="center">
+  <img src="docs/images/banner.webp" alt="Still Got Time: can you still max everyone? Four screens of the app, one for each game." width="100%">
+</p>
 
-Tells you if you can still max everyone in Persona 5 Royal, Persona 4 Golden, Persona 3 Reload or Metaphor: ReFantazio, and what to do with your next free slot.
+<p align="center">
+  <b>Tells you if you can still max everyone, and what to do with your next free slot.</b><br>
+  For Persona 5 Royal, Persona 4 Golden, Persona 3 Reload and Metaphor: ReFantazio.
+</p>
 
-Unofficial fan project, not connected to Atlus or Sega.
+<p align="center">
+  <a href="https://github.com/jawakar01/still-got-time/releases/latest/download/StillGotTime.exe"><img src="docs/images/download-windows.png" alt="Download for Windows" width="290"></a>
+  &nbsp;
+  <a href="https://github.com/jawakar01/still-got-time/releases/latest/download/StillGotTime.apk"><img src="docs/images/download-android.png" alt="Download for Android" width="290"></a>
+</p>
 
-**Not released yet.** The app runs on Windows and Android, but there is no download so far.
+<p align="center">
+  <a href="https://github.com/jawakar01/still-got-time/actions/workflows/check.yml"><img src="https://github.com/jawakar01/still-got-time/actions/workflows/check.yml/badge.svg" alt="Tests"></a>
+</p>
 
-## What it does
+![Demo: open a save, see the plan, look up answers and Personas, then switch between the four games](docs/images/demo.webp)
 
-- **Plans the rest of your game.** You see who you can still max, what to do right now and why, and when each person gets finished.
-- **Reads your save.** On Windows it finds your Steam saves for Persona 5 Royal, Persona 4 Golden and Persona 3 Reload. On Android you pick the file yourself. For Metaphor, or on a console, you type in where you are. It only reads saves and never changes them.
-- **Tells you what to say.** Every person in all four games has answers for each rank, and you can read them without a save or a date.
-- **Helps with Personas.** For each person you see every Persona that matches them, its level and one easy way to make it. For Caroline & Justine and for Margaret, who ask for certain Personas, each rank has the full steps.
-- **Tells you what happens by itself.** Some bonds rank up with the story. You see which ones, and on which day.
-- **Starts over when you want.** The "Start over" button at the top of the Today screen clears one game, so you can add a different save. You can undo it, and the save file in your game is never touched.
-- **Moves to your phone.** The PC shows a QR code and the phone scans it. The code holds the game, date, time of day, stats and ranks, and nothing else.
-- **Hides spoilers.** Late-game names and the best answers stay hidden until you ask for them.
-- **Works offline.** Nothing you enter leaves your device, unless you show someone the code.
+Pick your save, and the app plans every free day you have left. It works offline, and it never changes your save. The saves in these pictures are made up.
 
-## Not finished
+## What you get
 
-- Reading saves has only been tested with made-up files, not real ones. Check the values it shows before you use the plan.
-- Persona 4 Golden saves have the least behind them. The app always asks you to check the date it read, and it only looks in the normal Steam folder.
+| Who's left | Every day planned | Matching Personas | What to say |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/images/people.webp" alt="A list of people, their rank, and the day to finish them by" width="210"> | <img src="docs/images/plan.webp" alt="A calendar with a job for each free slot" width="210"> | <img src="docs/images/personas.webp" alt="A list of Personas with a way to make each one" width="210"> | <img src="docs/images/answers.webp" alt="The best answers for each rank" width="210"> |
+| See who is most urgent and when to finish them | See what to do each daytime and evening | See which Personas to carry and how to make them | Get the best answers for each rank |
+
+- **Your next move, with the reason.** The first screen says what to do right now and why.
+- **Full steps for the hard ones.** Caroline & Justine and Margaret ask for certain Personas. Each rank has the recipe.
+- **What happens by itself.** Some bonds rank up with the story. You see which ones and on which day.
+- **PC to phone.** The PC shows a QR code and the phone scans it.
+- **Spoilers stay hidden.** Late-game names and answers don't show until you ask for them.
+- **Start over any time.** Loaded the wrong save? One button clears that game, and you can undo it.
+
+## The games
+
+| Game | People to max | How you add your progress |
+| --- | :---: | --- |
+| Persona 5 Royal | 19 | Open your save, or type it in |
+| Persona 4 Golden | 19 | Open your save, or type it in |
+| Persona 3 Reload | 19 | Open your save, or type it in |
+| Metaphor: ReFantazio | 12 | Type it in |
+
+Bonds that only move with the story aren't counted here, but the app shows them too. Playing on a console? Type in your date, stats and ranks. It takes about two minutes.
+
+## Get started
+
+**On Windows**
+
+1. Download [StillGotTime.exe](https://github.com/jawakar01/still-got-time/releases/latest/download/StillGotTime.exe) and open it. There is nothing to install.
+2. Choose your game. The app looks for your Steam saves and lists them.
+3. Pick a save, check the numbers, then choose **Show my plan**.
+
+The app isn't signed, so Windows may show a blue warning the first time. If you downloaded it from this page, choose **More info**, then **Run anyway**.
+
+**On Android**
+
+1. Download [StillGotTime.apk](https://github.com/jawakar01/still-got-time/releases/latest/download/StillGotTime.apk) and open it. Android will ask you to allow installs from your browser.
+2. Scan the code from your PC, open a save file, or type in where you are.
+
+To update, uninstall the old version first. That clears your progress in the app, so scan or load your save again afterwards.
+
+## Questions
+
+<details>
+<summary><b>Can it damage my save?</b></summary>
+
+It only reads saves and never writes to them. "Start over" clears what the app remembers, not your save.
+</details>
+
+<details>
+<summary><b>Does it send anything online?</b></summary>
+
+No. Nothing you enter leaves your device, unless you show someone the QR code. The code holds the game, date, time of day, stats and ranks, and nothing else.
+</details>
+
+<details>
+<summary><b>How does the plan work?</b></summary>
+
+It starts from the date, your stats and your ranks. It walks through every free slot left in the game and gives each one to the person with the fewest spare days. If not everyone fits, it tries to give up on as few people as it can, and leaves anyone you marked as "Must finish" until last. The plan is an estimate, not the game's own maths.
+</details>
+
+<details>
+<summary><b>Can I just look up answers?</b></summary>
+
+Yes. Choose **Show me the answers** on the first screen. You don't need a save or a date.
+</details>
+
+## Good to know
+
+This is an early version.
+
+- Reading saves has only been tested with made-up files, not real ones. Check the values it shows before you use the plan. Persona 4 Golden needs the most care.
+- The Android app has only been tested on a pretend phone so far.
+- The Persona recipes follow each game's fusion rules, but they haven't been tried in the real games.
 - In Persona 4 Golden, only one of Dojima and Nanako is home each evening, and no guide lists every night. The plan can name the wrong one.
-- A few answers come from a single guide. They are listed in [docs/data-to-check.md](docs/data-to-check.md).
 - The Persona 5 Royal plan stops on 22 December, so the third semester isn't covered.
-- Editing saves is not built.
+- Some facts come from one guide, or from guides that disagree. They are listed in [docs/data-to-check.md](docs/data-to-check.md).
 
-## How it works
+Found something wrong? [Open an issue](https://github.com/jawakar01/still-got-time/issues) and say which game, person and rank.
 
-It starts from the date, your stats and your ranks. It walks through every free slot left in the game and gives each one to the person with the fewest spare days. If not everyone fits, it tries to give up on as few people as it can, and leaves anyone you marked as "Must finish" until last. The plan is an estimate, not the game's own maths. Facts that sources disagree on are listed in [docs/data-to-check.md](docs/data-to-check.md).
+## Build it yourself
 
-## Building it
+You need [Node.js](https://nodejs.org) 24.
 
-`npm ci`, then `npm run check` for the tests and `npm run build` for the screens. The exe and the apk are built by [the build workflow](.github/workflows/apps.yml).
+```
+git clone https://github.com/jawakar01/still-got-time.git
+cd still-got-time
+npm ci
+npm run check
+npm run build
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run check` | Checks the code and runs the tests |
+| `npm run build` | Makes the screens in `dist/` |
+| `npx tauri build --no-bundle` | Makes the Windows app. This also needs [Rust](https://rustup.rs) |
+
+GitHub makes both apps with [this workflow](.github/workflows/apps.yml).
+
+```
+data/        dates, ranks, answers and Personas for each game
+src/         the planner, the save readers and the screens
+src-tauri/   the Windows and Android app around them
+test/        tests for the plans, saves and recipes
+docs/        where the facts come from, and how saves are laid out
+```
 
 ## Credits
+
+Made by [jawakar01](https://github.com/jawakar01).
+
+<details>
+<summary>Guides, tools, fonts and logos this project uses</summary>
 
 - Dates and free time: [Megami Tensei Wiki](https://megamitensei.fandom.com)
 - Requirements and answers, in our own words: [RPG Site](https://www.rpgsite.net), [Inverse](https://inverse.com), [ClutchPoints](https://clutchpoints.com), and for Persona 4 Golden the [Complete Social Link Schedule](https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735) by HayateButler
@@ -47,5 +147,10 @@ It starts from the date, your stats and your ranks. It walks through every free 
 - Game logos: trademarks of Atlus and Sega, copies from Wikimedia Commons, in `assets/logos/`. The MIT licence below doesn't cover them.
 - Fonts: Anton, Bowlby One, Barlow, Montserrat, Playfair Display SC and Spectral, SIL Open Font License
 - Built with [Tauri](https://tauri.app)
+</details>
 
-MIT licence.
+## Licence
+
+The code uses the [MIT licence](LICENSE). It doesn't cover the game logos, which are trademarks of Atlus and Sega.
+
+Unofficial fan project, not connected to Atlus or Sega.
