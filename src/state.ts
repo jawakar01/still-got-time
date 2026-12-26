@@ -3,9 +3,10 @@ import { addDays, type Game, type Link, type Save } from "./planner.ts";
 
 export const games = [p5r, p3r, metaphor] as unknown as Game[];
 
-/** Everything the app remembers. `cur` is the open game tab. `saves` has one entry per game, or null if it isn't set up yet. */
-export interface State { v: 2; cur: number; saves: (Save | null)[]; answers: boolean; names: boolean }
-export const empty = (): State => ({ v: 2, cur: 0, saves: games.map(() => null), answers: false, names: false });
+/** Everything the app remembers. `cur` is the open game tab. `saves` has one entry per game, or null if it isn't set up yet.
+ * `cleared` keeps progress someone wiped, so they can take it back until they set the game up again. */
+export interface State { v: 2; cur: number; saves: (Save | null)[]; cleared: (Save | null)[]; answers: boolean; names: boolean }
+export const empty = (): State => ({ v: 2, cur: 0, saves: games.map(() => null), cleared: games.map(() => null), answers: false, names: false });
 
 export const blank = (g: Game): Save => ({ date: g.start, slot: "day", stats: Object.fromEntries(g.stats.map(s => [s, 1])), ranks: {},
   pace: g.perfectPace, statSessions: g.statSessions, reserve: g.reserve, blocked: [], prog: {}, sp: {}, last: {}, favs: [] });
@@ -33,7 +34,7 @@ export function goodSave(g: Game, s: any): s is Save {
 export function restore(text: string | null): State {
   try {
     const x = JSON.parse(text ?? "null"); if (x?.v !== 2 || !Array.isArray(x.saves)) return empty();
-    const saves = games.map((g, i) => goodSave(g, x.saves[i]) ? { ...blank(g), ...x.saves[i] } as Save : null);
-    return { v: 2, saves, cur: isNumber(x.cur, 0, games.length - 1) ? x.cur : 0, answers: x.answers === true, names: x.names === true };
+    const read = (list: any) => games.map((g, i) => goodSave(g, list?.[i]) ? { ...blank(g), ...list[i] } as Save : null);
+    return { v: 2, saves: read(x.saves), cleared: read(x.cleared), cur: isNumber(x.cur, 0, games.length - 1) ? x.cur : 0, answers: x.answers === true, names: x.names === true };
   } catch { return empty(); }
 }

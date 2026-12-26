@@ -21,6 +21,10 @@ test("damaged progress is dropped without touching the other games", () => {
   assert.equal(st.saves[0], null); assert.equal(st.saves[1]!.date, "2009-06-01"); assert.equal(st.cur, 0); assert.equal(st.answers, false);
   for (const junk of [null, "", "{", "[]", '{"v":9}']) assert.deepEqual(state.restore(junk), state.empty());
 });
+test("cleared progress is still there after closing the app, but only if it is sound", () => {
+  const p5r = state.games[0], s = { ...state.blank(p5r), date: "2016-07-05" }, back = (x: unknown) => state.restore(JSON.stringify({ ...state.empty(), cleared: [x, null, null] })).cleared[0];
+  assert.deepEqual(back(s), s); assert.equal(back({ ...s, date: "<img>" }), null); assert.deepEqual(state.restore('{"v":2,"saves":[]}').cleared, [null, null, null]);
+});
 test("answers and spoiler names start hidden", () => { assert.equal(state.empty().answers, false); assert.equal(state.empty().names, false); });
 test("days left counts today, and skips days Metaphor does not have", () => {
   const [p5r, , m] = state.games; assert.equal(state.daysLeft(p5r, p5r.end), 1); assert.equal(state.daysLeft(p5r, "2016-12-01"), 22); assert.equal(state.daysLeft(m, "2024-08-30") - state.daysLeft(m, "2024-09-01"), 1);

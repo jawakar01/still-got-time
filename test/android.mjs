@@ -35,7 +35,8 @@ try {
   await tap(/Open a save file/); await sleep(3000); picture("picker");
   await tap(/made-up\.sav/); await find(/Does this look right/); picture("save-opened");
   await tap(/Show my plan/); await find(/You can still max|Yes, you can/); await sleep(2500); picture("plan");
+  await tap(/^People$/); if (screen().some(x => /You can still max|Yes, you can/.test(x.text))) throw new Error("People didn't open"); adb("shell", "input", "keyevent", "BACK"); await find(/You can still max|Yes, you can/, 5); picture("back");
   adb("shell", "am", "force-stop", APP); adb("shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`); await find(/You can still max|Yes, you can/, 40); await sleep(2000); picture("reopened");
   const log = adb("logcat", "-d").toString(); if (/FATAL EXCEPTION|Fatal signal/.test(log) && log.includes(APP)) { const l = log.split("\n").filter(x => /FATAL|Fatal signal|AndroidRuntime/.test(x)); if (l.some(x => x.includes(APP))) throw new Error(l.join("\n")); }
-  console.log("Android: opened offline, asked for the camera only on Scan, opened a made-up save, and kept the plan after a restart.");
+  console.log("Android: opened offline, asked for the camera only on Scan, opened a made-up save, went back with the Back button, and kept the plan after a restart.");
 } catch (e) { try { picture("failed"); } catch { /* the phone is gone */ } writeFileSync(`${out}/log.txt`, adb("logcat", "-d")); console.error(e.message); process.exit(1); }

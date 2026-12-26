@@ -8,7 +8,7 @@ Unofficial fan project, not connected to Atlus or Sega.
 
 ## What it does
 
-- **Plans the rest of your game.** You see who you can still max, what to do right now, and a calendar up to the last day it plans for.
+- **Plans the rest of your game.** You see who you can still max, what to do right now and why, and when each person gets finished.
 - **Reads your save.** On Windows it finds your Steam saves for Persona 5 Royal and Persona 3 Reload. On Android you pick the file yourself. For Metaphor, or on a console, you type in where you are. It only reads saves and never changes them.
 - **Moves to your phone.** The PC shows a QR code and the phone scans it. The code holds the game, date, time of day, stats and ranks, and nothing else.
 - **Hides spoilers.** Late-game names and the best answers stay hidden until you ask for them.
@@ -35,6 +35,7 @@ It starts from the date, your stats and your ranks. It walks through every free 
 - Requirements and answers, in our own words: [RPG Site](https://www.rpgsite.net), [Inverse](https://inverse.com), [ClutchPoints](https://clutchpoints.com)
 - Reading saves: [Persona Save Lab](https://github.com/Luckyseer/p3r-save-editor) by Luckyseer, MIT licence, in `vendor/`
 - QR codes: [qr](https://github.com/paulmillr/qr) by Paul Miller, MIT licence
+- Game logos: trademarks of Atlus and Sega, copies from Wikimedia Commons, in `assets/logos/`. The MIT licence below doesn't cover them.
 - Fonts: Anton, Bowlby One, Barlow, Montserrat, Playfair Display SC and Spectral, SIL Open Font License
 - Built with [Tauri](https://tauri.app)
 

@@ -1,5 +1,6 @@
 import { plan, advance, parseAnswers, targetOf, deadlineOf, weekday, addDays, type Answers, type Link, type Miss, type Plan, type Save, type Step } from "./planner.ts";
 import { games, blank, empty, restore, monthsOf, daysOf, daysLeft, rankOf, type State } from "./state.ts";
+import { finishes, reason, type Opens } from "./reasons.ts";
 import * as motion from "./motion.ts";
 import { fromCode, toCode } from "./share.ts";
 import { startCamera } from "./scan.ts";
@@ -12,7 +13,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const FULL: Record<string, string> = { Sun: "Sunday", Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday", Sat: "Saturday" };
 
 let st: State = restore(localStorage.getItem(KEY));
-let tab: Tab = "today", selected = "", month = "", hangout: { id: string; at: number } | null = null, confirmReset = false;
+let tab: Tab = "today", selected = "", month = "", hangout: { id: string; at: number } | null = null;
 /** Answers to the setup questions, until "Show my plan" is pressed. */
 const drafts: (Save | null)[] = games.map(() => null);
 let P: Plan | null = null, history: string[] = [], openRanks = new Set<string>();
@@ -91,7 +92,7 @@ const statList = () => `<div class="stats">${G().stats.map(k => `<div class="row
 // ---------- screens
 
 const SHORT = ["Persona 5", "Persona 3", "Metaphor"];
-const gameTabs = () => `<nav class="games" aria-label="Game">${games.map((g, i) => `<button data-a="game" data-id="${i}" class="g-${g.id}" aria-label="${esc(g.title)}" ${i === st.cur ? `aria-current="true"` : ""}><span>${SHORT[i]}</span></button>`).join("")}</nav>`;
+const gameTabs = () => `<nav class="games" aria-label="Game">${games.map((g, i) => `<button data-a="game" data-id="${i}" class="g-${g.id}" aria-label="${esc(g.title)}" ${i === st.cur ? `aria-current="true"` : ""}><img src="logos/${g.id}.svg" alt=""></button>`).join("")}</nav>`;
 const CAN_OPEN = (g = G()) => g.id !== "metaphor";
 /** One slot in the list of saves found on this PC. */
 interface Row { saved: number; found?: Found; problem?: string }
@@ -110,7 +111,7 @@ const note = () => notice ? `<p class="notice" role="alert">${esc(notice)}</p>` 
 const back = () => st.saves[st.cur] ? button("closepanel", "Back to my plan", "quiet") : "";
 function startScreen(): string {
   const g = G(), open = CAN_OPEN(g), type = button("type", "I'll type it in myself", open || phone ? "" : "go big");
-  return `<main class="narrow start"><h1>${big("Where are you?")}</h1>${note()}
+  return `<main class="narrow start"><h1>${big("Where are you?")}</h1>${note()}${!st.saves[st.cur] && st.cleared[st.cur] ? `<p class="notice" role="status">Your ${esc(g.title)} progress is cleared. ${button("unreset", "Undo", "quiet")}</p>` : ""}
     ${pc && open ? `<section class="card">${slotList()}</section><div class="act">${fileButton("Choose a file")}${type}</div>`
       : `${open ? "" : `<p class="lead">${pc || !phone ? "I can't open saves from this game yet, so tell me where you are. It takes about two minutes." : "Scan the code from your PC, or tell me where you are."}</p>`}
         <div class="choices">${phone ? button("scan", "Scan from my PC", "go big") : ""}${open ? fileButton("Open a save file", phone ? "" : "go big") : ""}${type}</div>
@@ -137,6 +138,34 @@ function setupScreen(): string {
     <div class="sticky">${button("finish", old ? "Replace my progress" : "Show my plan", "go big")}</div>${old ? button("closepanel", "Keep what I have") : button("start", "Go back")}<p class="small">Unofficial fan project. Not connected to Atlus or Sega.</p></main>`;
 }
 
+const listed = (xs: string[]) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+/** One or two plain sentences on why this step comes now. */
+function why(p: Plan): string {
+  const x = p.steps[0], r = reason(G(), S(), p), ranks = (xs: Opens[]) => listed([...xs.slice(0, 3).map(o => `rank ${o.rank} with ${label(link(o.id))}`), ...(xs.length > 3 ? [`${xs.length - 3} more`] : [])]);
+  if (x.kind === "free") return "The plan doesn't need this slot, so it's yours.";
+  if (r?.kind === "stat" && x.kind === "stat") return `You need ${x.stat} ${r.level} for ${ranks(r.who)}. ${r.more ? `After this, ${count(r.more, "more session")} ${r.more === 1 ? "gets" : "get"} you there by ${nice(r.by)}.` : "This gets you there."}`;
+  if (r?.kind !== "link" || x.kind !== "link") return "";
+  const by = nice(deadlineOf(G(), link(x.id))), opens = r.opens.map(o => ` ${o.at === x.rank ? "This rank" : `Rank ${o.at}`} also opens ${ranks([o])}.`).join("");
+  return (x.up ? "" : `You won't rank up this time, but it counts towards rank ${x.rank}. `)
+    + (r.short ? "I couldn't fit in all their ranks, but this still gets you closer." : !r.more ? "This finishes them." : `They need ${count(r.more, "more hangout")} after this, and there ${r.days === 1 ? "is" : "are"} ${count(r.days, "day")} left to do it, up to ${by}.`) + opens;
+}
+/** The next few steps, so today makes sense as part of something. */
+function comingUp(p: Plan): string {
+  const x = p.steps[0], on = (y: Step) => y.date === x.date ? "This evening" : `${G().weekdays ? `${weekday(y.date)} ` : ""}${nice(y.date)}, ${time(y.slot)}`;
+  return p.steps.length < 2 ? "" : `<div class="soon"><h3>After this</h3><ol>${p.steps.slice(1, 5).map(y => `<li class="${y.kind}"><small>${on(y)}</small><b>${esc(stepTitle(y))}</b>${stepDetail(y) ? ` <span>${esc(stepDetail(y))}</span>` : ""}</li>`).join("")}</ol></div>`;
+}
+/** Every month on one line: what has gone, today, who gets finished when, and the last days to see people. */
+function yearStrip(p: Plan): string {
+  const g = G(), s = S(), ends = finishes(g, p), done = g.links.filter(l => rankOf(s, l) >= targetOf(g, l)).length, now = s.date.slice(0, 7), at = (d: string) => `left:${((+d.slice(8) - .5) / 31 * 100).toFixed(1)}%`;
+  const last = new Map<string, string[]>(); for (const e of ends) { const l = link(e.id); if (l.deadline) last.set(l.deadline, [...last.get(l.deadline) ?? [], label(l)]); }
+  return `<section class="card year"><h2>The rest of your game</h2><p>${done ? `${done} of ${g.links.length} finished so far. ` : ""}${ends.length ? "Names are on the day the plan finishes them, stats on the day they go up." : done === g.links.length ? "Nobody left to see." : "There isn't time to finish anyone else."}</p><ol>${monthsOf(g).map(m => {
+    const gone = m < now, mine = ends.filter(e => e.date.startsWith(m)), stops = [...last].filter(([d]) => d.startsWith(m)).sort(([a], [b]) => a < b ? -1 : 1);
+    const rows = [...mine.map(e => ({ d: e.date, html: `<li><b>${+e.date.slice(8)}</b> ${esc(label(link(e.id)))}</li>` })), ...p.steps.flatMap(x => x.kind === "stat" && x.up && x.date.startsWith(m) ? [{ d: x.date, html: `<li class="stat"><b>${+x.date.slice(8)}</b> ${esc(x.stat)} ${x.level}</li>` }] : []), ...stops.map(([d, who]) => ({ d, html: `<li class="stop"><b>${+d.slice(8)}</b> Last day for ${esc(listed(who))}</li>` }))].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+    return `<li class="${gone ? "gone" : m === now ? "now" : ""}"><h3>${MONTHS[+m.slice(5) - 1]}</h3><div class="line-of" aria-hidden="true" style="--f:${gone ? 100 : m === now ? (+s.date.slice(8) - .5) / 31 * 100 : 0}%">${mine.map(e => `<i class="end" style="${at(e.date)}"></i>`).join("")}${stops.map(([d]) => `<i class="stop" style="${at(d)}"></i>`).join("")}${m === now ? `<i class="here" style="${at(s.date)}"></i>` : ""}</div>
+      ${m === now ? `<p class="today">Today, ${nice(s.date)}</p>` : ""}${rows.length ? `<ul>${rows.map(r => r.html).join("")}</ul>` : ""}</li>`; }).join("")}</ol></section>`;
+}
+
 function today(p: Plan): string {
   const g = G(), s = S(), total = g.links.length, n = p.misses.length, sure = p.misses.filter(m => m.certain).length, x = p.steps[0];
   const spare = p.steps.filter(y => y.kind === "free").length;
@@ -144,12 +173,12 @@ function today(p: Plan): string {
     : [sure ? `${sure} can't be done any more.` : "", n - sure ? `I couldn't fit ${n - sure} ${sure ? "others " : ""}in.` : ""].filter(Boolean).join(" ");
   const same = x && x.date === s.date && x.slot === s.slot;
   return `<div class="hero">${calendar(s)}<section class="verdict"><h1 aria-live="polite">${big(p.ok ? "Yes, you can still max everyone" : `You can still max ${total - n} of ${total}`)}</h1><p class="lead">${sub}</p>
-    <div class="next">${!x ? `<h2>That's the last day</h2><p>Nothing left to plan. Nice run.</p>` : `<p class="when">${same ? "Do this now" : `Your next free time: ${nice(x.date)}, ${time(x.slot)}`}</p>
-      <h2 class="${x.kind}">${esc(stepTitle(x))}</h2>${stepDetail(x) ? `<p class="lead">${esc(stepDetail(x))}</p>` : ""}${x.kind === "link" && !hidden(link(x.id)) && link(x.id).note ? `<p class="small">${esc(link(x.id).note)}</p>` : ""}
+    <div class="next"><div class="step-now">${!x ? `<h2>That's the last day</h2><p>Nothing left to plan. Nice run.</p>` : `<p class="when">${same ? "Do this now" : `Your next free time: ${nice(x.date)}, ${time(x.slot)}`}</p>
+      <h2 class="${x.kind}">${esc(stepTitle(x))}</h2>${stepDetail(x) ? `<p class="lead">${esc(stepDetail(x))}</p>` : ""}${why(p) ? `<p class="why">${esc(why(p))}</p>` : ""}${x.kind === "link" && !hidden(link(x.id)) && link(x.id).note ? `<p class="small">${esc(link(x.id).note)}</p>` : ""}
       ${x.kind === "buffer" ? `<p class="small">Time set aside for dungeons. If you don't need it, see a friend instead.</p>` : ""}
       ${x.kind === "link" ? button("hangout", "I'm meeting them now", "", { id: x.id }) : ""}
-      <div class="act">${button("done", "Done, next slot", "go", {}, p.steps.length < 2)}${button("skip", "I did something else", "", {}, p.steps.length < 2)}</div>`}</div>
-    ${button("undo", "Undo", "quiet undo", {}, !history.length)}${pc ? button("send", "Send to my phone", "quiet undo") : ""}${button("start", phone ? "Scan or load again" : "Load a newer save", "quiet undo")}</section></div>`;
+      <div class="act">${button("done", "Done, next slot", "go", {}, p.steps.length < 2)}${button("skip", "I did something else", "", {}, p.steps.length < 2)}</div>`}</div>${x ? comingUp(p) : ""}</div>
+    ${button("undo", "Undo", "quiet undo", {}, !history.length)}${pc ? button("send", "Send to my phone", "quiet undo") : ""}${button("start", phone ? "Scan or load again" : "Load a newer save", "quiet undo")}</section></div>${yearStrip(p)}`;
 }
 
 function waiting(l: Link, r: number, s: Save): string {
@@ -227,9 +256,9 @@ function settings(): string {
       <label>Free time lost to dungeons, in percent<input data-c="reserve" type="number" inputmode="numeric" min="0" max="60" value="${s.reserve}"></label>
       <h3>Days I can't use</h3>${s.blocked.map(b => `<div class="row"><span>${b.split("..").map(nice).join(" to ")}</span>${button("unblock", "Remove", "", { id: b })}</div>`).join("") || `<p class="small">None. Story days and exams are already left out.</p>`}
       ${button("block", `Block ${nice(s.date)}`)}</section>
-    <section class="card"><h2>This game</h2><div class="act">${confirmReset ? `${button("reset", "Yes, clear my progress", "danger")}${button("keep", "Keep it")}` : button("askreset", `Start ${g.title} again`)}</div></section>
+    <section class="card"><h2>This game</h2>${button("reset", `Start ${g.title} again`)}</section>
     <section class="card about"><h2>About</h2><p>Still Got Time is a free fan project. It is not connected to Atlus or Sega. It works offline, and nothing you enter leaves this device.</p>
-      <p>Dates and free time come from the Megami Tensei Wiki. Requirements and answers are checked against RPG Site, with Inverse and ClutchPoints. A plan is an estimate, not the game's own maths.</p><p>The looks are my own tribute to each game's menus, drawn from scratch. Fonts: Anton, Bowlby One, Barlow, Montserrat, Playfair Display SC and Spectral, under the SIL Open Font License.</p>
+      <p>Dates and free time come from the Megami Tensei Wiki. Requirements and answers are checked against RPG Site, with Inverse and ClutchPoints. A plan is an estimate, not the game's own maths.</p><p>The looks are my own tribute to each game's menus, drawn from scratch, except the three game logos, which belong to Atlus and Sega. Fonts: Anton, Bowlby One, Barlow, Montserrat, Playfair Display SC and Spectral, under the SIL Open Font License.</p>
       <p>Reading saves is built on Persona Save Lab by Luckyseer, and codes use qr by Paul Miller, both under the MIT licence.</p></section></div>`;
 }
 
@@ -253,8 +282,21 @@ function draw() {
   const place = (w: string) => ORDER.indexOf(w.split(" ")[1]);
   motion.after(was, shown !== where, place(where) < place(shown) ? -1 : 1, covered);
   if (shown !== where && where.endsWith(" start")) void lookForSaves();
-  shown = where; void camera(); lookAhead(); void keepAwake(!!hangout); if (st.answers && ready()) void loadAnswers();
+  shown = where; syncBack(); void camera(); lookAhead(); void keepAwake(!!hangout); if (st.answers && ready()) void loadAnswers();
 }
+
+// ---------- the Back button
+
+/** How many screens deep we are. At 0, Back leaves the app. */
+const depth = () => { const has = +!!st.saves[st.cur]; return +(!!has && tab !== "today") + +!!hangout + (!panel ? 0 : panel.at === "form" || panel.at === "scan" ? has + 1 : has); };
+let deep = +window.history.state || 0, goingBack = false;
+/** The browser's own history holds one entry per screen, because that is what Android's Back button follows. */
+function syncBack() { const d = depth(); if (goingBack) return; while (deep < d) window.history.pushState(++deep, ""); if (deep > d) { window.history.go(d - deep); deep = d; } }
+addEventListener("popstate", e => {
+  flush(); deep = +e.state || 0; goingBack = true;
+  while (depth() > deep) if (hangout) actions.leave("", 0); else if (panel) actions[panel.at === "form" || panel.at === "scan" ? "start" : "closepanel"]("", 0); else actions.tab("today", 0);
+  goingBack = false; syncBack();
+});
 
 // ---------- getting progress in and out
 
@@ -315,14 +357,14 @@ function openOutside(url: string) { if (!/^https:\/\//.test(url)) return; if (ta
 const bankVisit = (s: Save, id: string) => { (s.last ??= {})[id] = s.date; };
 
 const actions: Record<string, (id: string, n: number) => void> = {
-  game: id => { if (+id === st.cur) return; st.cur = +id; tab = "today"; hangout = null; panel = null; notice = ""; confirmReset = false; history = []; selected = month = ""; openRanks.clear(); replan(); store(); draw(); },
-  finish: () => { const s = S(); history = st.saves[st.cur] ? [...history, JSON.stringify(st)] : []; st.saves[st.cur] = s; drafts[st.cur] = null; panel = null; tab = "today"; month = ""; replan(); store(); draw(); },
+  game: id => { if (+id === st.cur) return; st.cur = +id; tab = "today"; hangout = null; panel = null; notice = ""; history = []; selected = month = ""; openRanks.clear(); replan(); store(); draw(); },
+  finish: () => { const s = S(); history = st.saves[st.cur] ? [...history, JSON.stringify(st)] : []; st.saves[st.cur] = s; st.cleared[st.cur] = drafts[st.cur] = null; panel = null; tab = "today"; month = ""; replan(); store(); draw(); },
   start: () => { panel = { at: "start" }; notice = ""; replan(); draw(); }, closepanel: () => { panel = null; notice = ""; drafts[st.cur] = null; replan(); draw(); },
   type: () => { const o = st.saves[st.cur]; drafts[st.cur] = o ? fresh(st.cur, structuredClone({ date: o.date, slot: o.slot, stats: o.stats, ranks: o.ranks })) : drafts[st.cur] ?? blank(G()); panel = { at: "form", from: "type" }; notice = ""; replan(); draw(); },
   slotpick: id => { const f = slots[G().id]?.rows[+id]?.found; if (f) useFound(f); }, send: () => { if (due) replan(); panel = { at: "send" }; draw(); }, scan: () => { panel = { at: "scan" }; notice = ""; draw(); },
-  askreset: () => { confirmReset = true; draw(); }, keep: () => { confirmReset = false; draw(); },
-  reset: () => { panel = null; st.saves[st.cur] = null; drafts[st.cur] = null; confirmReset = false; history = []; replan(); store(); draw(); },
-  tab: id => { tab = id as Tab; confirmReset = false; draw(); },
+  reset: () => { panel = null; st.cleared[st.cur] = st.saves[st.cur]; st.saves[st.cur] = drafts[st.cur] = null; history = []; replan(); store(); draw(); },
+  unreset: () => { panel = null; st.saves[st.cur] = st.cleared[st.cur]; st.cleared[st.cur] = drafts[st.cur] = null; replan(); store(); draw(); },
+  tab: id => { tab = id as Tab; draw(); },
   slot: id => change(s => { s.slot = id as Save["slot"]; }),
   stat: (id, n) => { motion.bump("stat", id, n); change(s => { s.stats[id] += n; s.sp![id] = 0; }); },
   rank: (id, n) => { motion.bump("rank", id, n); change(s => { s.ranks[id] = Math.max(0, rankOf(s, link(id)) + n); s.prog![id] = 0; }); },

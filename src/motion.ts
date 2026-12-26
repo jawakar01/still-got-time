@@ -74,7 +74,7 @@ function dateIn(at: number, delay: number) {
 const labelIn = (at: number, delay: number) => all(".date > .wd, .date > .left").forEach((el, i) => arrive(el, { from: { opacity: 0, translate: is("metaphor") ? "0 12px" : "50px 0" }, ms: 340, ease: look().next.ease }, delay + i * 60, at));
 function nextIn(at: number, delay: number) {
   all(".next, .say").forEach(el => arrive(el, look().next, delay, at));
-  all(".next > *, .say > *").forEach((el, i) => arrive(el, { from: { opacity: 0, translate: is("metaphor") ? "0 10px" : "26px 0" }, ms: 320, ease: "cubic-bezier(.2,1,.3,1)" }, delay + 70 + i * 40, at));
+  all(".step-now > *, .soon li, .say > *").forEach((el, i) => arrive(el, { from: { opacity: 0, translate: is("metaphor") ? "0 10px" : "26px 0" }, ms: 320, ease: "cubic-bezier(.2,1,.3,1)" }, delay + 70 + i * 40, at));
   // The heading is white on pale paper, so it appears as the brush passes over it.
   if (is("metaphor")) all(".next h2").forEach(el => arrive(el, { from: { clipPath: "inset(0 100% 0 0)" }, ms: 520, ease: "cubic-bezier(.6,0,.2,1)" }, delay + 160, at, "::before"));
 }
