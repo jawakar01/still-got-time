@@ -5,12 +5,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { p3r } from "./madeup.ts";
 
 const out = process.argv[2], APP = "io.github.probat1.stillgottime"; mkdirSync(out, { recursive: true });
-const adb = (...a) => execFileSync("adb", a, { maxBuffer: 1e8 }), sleep = ms => new Promise(r => setTimeout(r, ms));
-let n = 0; const picture = name => writeFileSync(`${out}/${++n}-${name}.png`, adb("exec-out", "screencap", "-p"));
+// A phone that has frozen never answers, so every question to it has a time limit.
+const adb = (...a) => execFileSync("adb", a, { maxBuffer: 1e8, timeout: 40000, killSignal: "SIGKILL" }), sleep = ms => new Promise(r => setTimeout(r, ms));
+let n = 0; const picture = name => { writeFileSync(`${out}/${++n}-${name}.png`, adb("exec-out", "screencap", "-p")); console.log(new Date().toISOString().slice(11, 19), name); };
 const tidy = s => s.replaceAll("&apos;", "'").replaceAll("&#39;", "'").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
 function screen() {
   // While a screen is still opening there is nothing to read yet, so that counts as an empty screen.
-  let ui = ""; try { adb("shell", "rm", "-f", "/sdcard/ui.xml"); adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); ui = adb("shell", "cat", "/sdcard/ui.xml").toString(); } catch { return []; }
+  let ui = ""; try { adb("shell", "rm", "-f", "/sdcard/ui.xml"); adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); ui = adb("shell", "cat", "/sdcard/ui.xml").toString(); } catch (e) { if (e.code === "ETIMEDOUT") console.log("The phone didn't answer in time"); return []; }
   return [...ui.matchAll(/<node [^>]*>/g)].map(([t]) => { const at = k => tidy(new RegExp(` ${k}="([^"]*)"`).exec(t)?.[1] ?? ""), b = at("bounds").match(/\d+/g)?.map(Number) ?? []; return { text: at("text") || at("content-desc"), x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2 }; }).filter(x => x.text);
 }
 async function find(what, seconds = 25) {
@@ -45,4 +46,4 @@ try {
   adb("shell", "am", "force-stop", APP); adb("shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`); await find(/You can still max|Yes, you can/, 40); await sleep(2000); picture("reopened");
   const log = adb("logcat", "-d").toString(); if (/FATAL EXCEPTION|Fatal signal/.test(log) && log.includes(APP)) { const l = log.split("\n").filter(x => /FATAL|Fatal signal|AndroidRuntime/.test(x)); if (l.some(x => x.includes(APP))) throw new Error(l.join("\n")); }
   console.log("Android: opened offline, asked for the camera only on Scan, opened a made-up save, went back with the Back button, and kept the plan after a restart.");
-} catch (e) { try { picture("failed"); } catch { /* the phone is gone */ } writeFileSync(`${out}/log.txt`, adb("logcat", "-d")); console.error(e.message); process.exit(1); }
+} catch (e) { try { picture("failed"); } catch { /* the phone is gone */ } console.error(e.message); try { writeFileSync(`${out}/log.txt`, adb("logcat", "-d")); } catch { /* the phone is gone */ } process.exit(1); }
