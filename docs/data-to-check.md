@@ -5,7 +5,7 @@ Main sources: Megami Tensei Wiki calendars and character pages (W), RPG Site gui
 ## Persona 5 Royal
 - Story days, exam days, rain and evenings stuck at Leblanc come from one source (W).
 - January: free time is 13 January to 1 February, day and evening (kamigame, and the schedule on gamekimagure.work, K). 23 December to 12 January is story.
-- Who is around each day in January comes only from K. TheGamer has Kasumi on 13, 14, 16 and 18 January, which fits. K is stricter than W and R, so the usual weekdays are counted before the app says "can't be done".
+- Who is around each day in January comes only from K. TheGamer has Kasumi on 13, 14, 16 and 18 January, which fits. Samurai Gamers' walkthrough gives dates for 11 January events with a person (Kasumi on five days, and one each for Futaba, Ryuji, Ann, Yusuke, Haru and Makoto), and K has that person around on all 11. No well-known guide in English was found that lists everyone for each day. K is stricter than W and R, so the usual weekdays are counted before the app says "can't be done".
 - K also lists fewer days than W and R for the rest of the year, mostly for Ryuji, Sojiro and Ohya. W and R agree with each other, so theirs are used before January.
 - January needs Maruki at rank 9 by 17 November (R, Inverse, TheGamer, kamigame).
 - Kasumi's rank 5: by 22 December (R, Inverse, SegmentNext) or 18 December (CyberPost). The plan aims for 17 December, and only says it's too late after the 22nd.
