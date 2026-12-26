@@ -13,7 +13,7 @@ import { CantRead } from "./saves.ts";
 const MARK = "SGT1", b36 = (n: number, w: number) => n.toString(36).toUpperCase().padStart(w, "0");
 /** A small checksum (FNV-1a). It catches misreads, not cheats, and there is nothing to cheat at here. */
 function check(text: string, width: number): string { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0; return b36(h % 36 ** width, width); }
-const people = (g: Game) => check([...g.stats, ...g.links.map(l => l.id), g.start].join(), 3);
+const people = (g: Game) => check([...g.stats, ...g.links.map(l => l.id), g.start, g.end].join(), 3);
 const allDays = (g: Game) => monthsOf(g).flatMap(m => daysOf(g, m));
 
 export function toCode(g: Game, s: Save): string {

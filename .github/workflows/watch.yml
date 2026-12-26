@@ -1,0 +1,22 @@
+# Uses the live website every three hours. If it's down or broken this run fails, and GitHub emails the owner.
+name: Watch the website
+on:
+  workflow_dispatch:
+  schedule: [{ cron: "37 */3 * * *" }]
+permissions: { contents: read }
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { SITE: "https://still-got-time.github.io", SMOKE_CHANNEL: chrome }
+    steps:
+      # Test with the same version that is online, which can be a little behind this project.
+      - id: live
+        run: echo "commit=$(curl -sf --retry 4 --retry-all-errors "$SITE/version.txt")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with: { ref: "${{ steps.live.outputs.commit }}" }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      # One bad moment on the network isn't worth an email, so it gets a second try.
+      - run: node test/smoke.mjs "$SITE" chromium || { sleep 60; node test/smoke.mjs "$SITE" chromium; }

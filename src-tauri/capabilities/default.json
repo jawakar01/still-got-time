@@ -5,6 +5,6 @@
   "windows": ["main"],
   "permissions": [
     "core:default",
-    { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://www.rpgsite.net/*" }, { "url": "https://inverse.com/*" }, { "url": "https://clutchpoints.com/*" }] }
+    { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://www.rpgsite.net/*" }, { "url": "https://rpgsite.net/*" }, { "url": "https://steamcommunity.com/*" }, { "url": "https://samurai-gamers.com/*" }, { "url": "https://inverse.com/*" }, { "url": "https://clutchpoints.com/*" }] }
   ]
 }

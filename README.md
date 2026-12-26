@@ -31,6 +31,7 @@ Pick your save, and the app plans every free day you have left. The apps work of
 
 - **Your next move, with the reason.** The first screen says what to do right now and why.
 - **Full steps for the hard ones.** Caroline & Justine and Margaret ask for certain Personas. Each rank has the recipe.
+- **The third semester.** The Persona 5 Royal plan goes on to 1 February if January can still open, and says so if it can't.
 - **What happens by itself.** Some bonds rank up with the story. You see which ones and on which day.
 - **PC to phone.** The PC shows a QR code and the phone scans it.
 - **Spoilers stay hidden.** Late-game names and answers don't show until you ask for them.
@@ -73,13 +74,13 @@ To update, uninstall the old version first. That clears your progress in the app
 <details>
 <summary><b>Can it damage my save?</b></summary>
 
-It only reads saves and never writes to them. "Start over" clears what the app remembers, not your save.
+It only reads saves and never writes to them. "Start over" clears what the app remembers about one game, and "Delete everything" in Settings clears all of it. Neither touches your save.
 </details>
 
 <details>
 <summary><b>Does it send anything online?</b></summary>
 
-No. Nothing you enter leaves your device, unless you show someone the QR code. The code holds the game, date, time of day, stats and ranks, and nothing else.
+No. Nothing you enter leaves your device, unless you show someone the QR code. The code holds the game, date, time of day, stats and ranks, and nothing else. There are no cookies, ads or tracking. More in [privacy and terms](https://still-got-time.github.io/about.html).
 </details>
 
 <details>
@@ -99,10 +100,10 @@ Yes. Pick your game, then choose **Show me the Confidant answers** on the first 
 This is an early version.
 
 - Reading saves has only been tested with made-up files, not real ones. Check the values it shows before you use the plan. Persona 4 Golden needs the most care.
-- The Android app has only been tested on a pretend phone so far, and the web version hasn't been tried in Safari.
+- The Android app has only been tested on a pretend phone so far. The web version is tested in WebKit, which Safari is built on, but not on a real iPhone.
 - The Persona recipes follow each game's fusion rules, but they haven't been tried in the real games.
 - In Persona 4 Golden, only one of Dojima and Nanako is home each evening, and no guide lists every night. The plan can name the wrong one.
-- The Persona 5 Royal plan stops on 22 December, so the third semester isn't covered.
+- Persona 5 Royal's third semester is planned up to 1 February, but who is around on each of those days comes from one guide.
 - Some facts come from one guide, or from guides that disagree. They are listed in [docs/data-to-check.md](docs/data-to-check.md).
 
 Found something wrong? [Open an issue](https://github.com/jawakar01/still-got-time/issues) and say which game, person and rank.
@@ -123,7 +124,10 @@ npm run build
 | --- | --- |
 | `npm run check` | Checks the code and runs the tests |
 | `npm run build` | Makes the screens in `dist/` |
+| `npm run smoke` | Makes the website and uses it in a real browser, at five screen sizes. Set `SMOKE_CHANNEL` to `chrome` or `msedge` to use the one you have |
 | `npx tauri build --no-bundle` | Makes the Windows app. This also needs [Rust](https://rustup.rs) |
+
+How changes go online, and how to undo a bad one: [docs/running-it.md](docs/running-it.md).
 
 GitHub makes both apps with [this workflow](.github/workflows/apps.yml) and the web version from [this small project](https://github.com/still-got-time/still-got-time.github.io).
 
@@ -143,7 +147,7 @@ Made by [jawakar01](https://github.com/jawakar01) with help from [Claude](https:
 <summary>Guides, tools, fonts and logos this project uses</summary>
 
 - Dates and free time: [Megami Tensei Wiki](https://megamitensei.fandom.com)
-- Requirements and answers, in our own words: [RPG Site](https://www.rpgsite.net), [Inverse](https://inverse.com), [ClutchPoints](https://clutchpoints.com), and for Persona 4 Golden the [Complete Social Link Schedule](https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735) by HayateButler
+- Requirements and answers, in our own words: [RPG Site](https://www.rpgsite.net), [Inverse](https://inverse.com), [ClutchPoints](https://clutchpoints.com), for January in Persona 5 Royal [this schedule](https://www.gamekimagure.work/entry/persona5r-event-schedule) and [kamigame](https://kamigame.jp/P5R/), and for Persona 4 Golden the [Complete Social Link Schedule](https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735) by HayateButler
 - Persona 4 Golden's days are tested against the full walkthroughs on [SteamAH](https://steamah.com/persona-4-golden-100-walkthrough-day-by-day/) and [GameWith](https://gamewith.jp/persona4/540849)
 - Persona levels, skills and fusion rules: [megaten-fusion-tool](https://github.com/aqiu384/megaten-fusion-tool) by aqiu384, public domain. The twins' and Margaret's requests are checked against RPG Site, [Samurai Gamers](https://samurai-gamers.com/persona-5/strength-confidant-justine-caroline/), [SegmentNext](https://segmentnext.com/persona-5-strength-confidant) and [GamePretty](https://gamepretty.com/persona-4-golden-margaret-social-link-fusion-guide/)
 - More's tasks and Neuras's relics in Metaphor: [Sportskeeda](https://www.sportskeeda.com/esports/metaphor-refantazio-more-guide-how-to-unlock-bond-ranks-abilities), Gamer Guides and GameLeap

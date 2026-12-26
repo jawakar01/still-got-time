@@ -3,12 +3,14 @@ export interface Gate { rank: number; stat?: string; level?: number; from?: stri
   /** This rank only happens in one half of the day. */
   slot?: Slot;
   /** Days when this rank can't happen, though the person is around. */
-  closed?: string[] }
+  closed?: string[];
+  /** The last day to reach this rank. Miss it and the person goes no further. */
+  by?: string }
 export interface Link {
   id: string; name: string; arcana: string; start: string; days: string; slot: Slot | "any";
   gates: Gate[]; target?: number; deadline?: string; freeFirst?: boolean; spoiler?: boolean; check?: string; note?: string;
-  /** Different days during part of the year. */
-  when?: { from: string; to: string; days: string }[];
+  /** Different days during part of the year. `dates` lists exact days instead, like "01-13 01-14". `maybe` works like the one below. */
+  when?: { from: string; to: string; days: string; dates?: string; maybe?: string }[];
   /** Days sources disagree on. Never planned, but enough to stop us saying "can't be done". */
   maybe?: string;
   /** "no": not around when it rains. */
@@ -38,6 +40,9 @@ export interface Game {
   /** Evenings stuck at home and days stuck travelling. Not planned, but counted as possible. */
   home?: string[];
   rain?: string[]; holidays?: string[]; noSchool?: string[];
+  /** The game stops at `end` instead, unless `id` is at `rank` in time. From `open` on, being there proves it didn't stop.
+   * `links` says what is different for people in the shorter game. */
+  early?: { end: string; id: string; rank: number; open: string; links: Record<string, Partial<Link>> };
 }
 export interface Save {
   date: string; slot: Slot; stats: Record<string, number>; ranks: Record<string, number>;
@@ -57,7 +62,9 @@ export type Step =
   | { date: string; slot: Slot; kind: "buffer" | "free" };
 /** `certain` means it can't be done at all. Otherwise the planner just couldn't fit them in. */
 export interface Miss { id: string; reached: number; target: number; why: string; certain: boolean }
-export interface Plan { ok: boolean; steps: Step[]; misses: Miss[]; ranks: Record<string, number> }
+export interface Plan { ok: boolean; steps: Step[]; misses: Miss[]; ranks: Record<string, number>;
+  /** Made for the shorter game, see `Game.early`. */
+  early?: boolean }
 
 const DAY = 86400000;
 const NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -74,21 +81,33 @@ export function inRanges(d: string, s: Slot, ranges: string[] = []): boolean {
 /** A slot you can really use: not taken by the story and not blocked by the player. */
 export const isFree = (g: Game, d: string, s: Slot, blocked: string[]) => !inRanges(d, s, g.closed) && !inRanges(d, s, g.home) && !inRanges(d, s, blocked);
 
+const shorter = new WeakMap<Game, Game>();
+/** The game a plan was made for: the whole one, or the one that stops early. */
+export function gameOf(g: Game, p?: Plan | null): Game {
+  if (!p?.early || !g.early) return g;
+  const { end, links } = g.early; let short = shorter.get(g);
+  if (!short) shorter.set(g, short = { ...g, end, early: undefined, links: g.links.map(l => ({ ...l, ...links[l.id] })) });
+  return short;
+}
+const season = (l: Link, d: string) => l.when?.find(w => d >= w.from && d <= w.to);
+
 /** Can this person be seen in this slot, going by what sources agree on? */
 export function openOn(g: Game, l: Link, d: string, s: Slot): boolean {
   if (d < l.start || d > deadlineOf(g, l) || (l.slot !== "any" && l.slot !== s)) return false;
   if (inRanges(d, s, l.closed) || (l.rain === "no" && inRanges(d, s, g.rain))) return false;
   if (l.school && (weekday(d) === "Sun" || g.holidays?.includes(d) || inRanges(d, s, g.noSchool))) return false;
-  const days = l.when?.find(w => d >= w.from && d <= w.to)?.days ?? l.days;
+  const w = season(l, d), days = w?.days ?? l.days;
+  if (w?.dates) return w.dates.split(" ").includes(d.slice(5));
   return days === "all" || days.split(" ").includes(weekday(d));
 }
 /** The generous version. Used only to decide whether something is truly impossible. */
 export function mightBeOpen(g: Game, l: Link, d: string, s: Slot): boolean {
   if (openOn(g, l, d, s)) return true;
-  if (!l.maybe || d < l.start || d > deadlineOf(g, l)) return false;
-  const also = l.maybe.split(" ");
+  const maybe = season(l, d)?.maybe ?? l.maybe;
+  if (!maybe || d < l.start || d > deadlineOf(g, l)) return false;
+  const also = maybe.split(" ");
   if (also.includes("Rain") && inRanges(d, s, g.rain)) return true;
-  return (l.slot === "any" || l.slot === s) && (also.includes(weekday(d)) || (also.includes("Hol") && !!g.holidays?.includes(d)));
+  return (l.slot === "any" || l.slot === s) && (maybe === "all" || also.includes(weekday(d)) || (also.includes("Hol") && !!g.holidays?.includes(d)));
 }
 /** Hangouts needed to go from `rank` to `rank + 1`. */
 export const visitsFor = (rank: number, pace: number) => (pace > 0 && rank > 0 && rank % pace === 0 ? 2 : 1);
@@ -99,6 +118,21 @@ function rng(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
+/** People missing from a plan. Favourites weigh more than everyone else together. */
+const missed = (save: Save, p: Plan) => p.misses.reduce((a, m) => a + (save.favs?.includes(m.id) ? 100 : 1), 0);
+
+/** Plans the whole game when it stays open to the end, and the shorter one when it doesn't. */
+export function plan(g: Game, save: Save): Plan {
+  const e = g.early; if (!e || save.date >= e.open || (save.ranks[e.id] ?? 0) >= e.rank) return planFor(g, save);
+  const short = (): Plan => ({ ...planFor(gameOf(g, { early: true } as Plan), save), early: true });
+  if (save.date > deadlineOf(g, g.links.find(l => l.id === e.id)!)) return short();
+  const whole = planFor(g, save); if (whole.ranks[e.id] >= e.rank) return whole;
+  if (whole.misses.find(m => m.id === e.id)?.certain) return short();
+  // They were given up on. See if putting them first is worth it for the extra weeks.
+  const first = planFor(g, { ...save, favs: [...save.favs ?? [], e.id] }), other = short();
+  return first.ranks[e.id] >= e.rank && missed(save, first) <= missed(save, other) ? first : other;
+}
+
 /**
  * How the plan is made:
  * 1. Walk through every free slot in order. Spend each one on whoever has the fewest spare days left.
@@ -106,7 +140,7 @@ function rng(seed: number) {
  * 3. If not everyone fits, give up on one person, plan again, and repeat until the rest all finish.
  * 4. Try to bring back each person we gave up on, in case there is room after all.
  */
-export function plan(g: Game, save: Save): Plan {
+function planFor(g: Game, save: Save): Plan {
   const L = g.links, n = L.length;
   const slots: { d: string; s: Slot; day: number }[] = [];
   /** Per person: possible slots under the generous rules, used for "can't be done". */
@@ -130,6 +164,7 @@ export function plan(g: Game, save: Save): Plan {
   });
   const slotFrom = (d: string) => { const k = slots.findIndex(x => x.d >= d); return k < 0 ? N : k; };
   const dated = L.map(l => l.gates.filter(q => q.from).map(q => ({ rank: q.rank, k: slotFrom(q.from!) })));
+  const lastCall = L.map(l => l.gates.filter(q => q.by).map(q => ({ rank: q.rank, k: slotFrom(addDays(q.by!, 1)) })));
   // upTo[r]: hangouts to go from rank 0 to rank r
   const upTo = [0]; for (let r = 0; r < g.maxRank; r++) upTo.push(upTo[r] + visitsFor(r, save.pace));
   const startsAt = (i: number, d: string) => Math.max(save.ranks[L[i].id] ?? 0, L[i].freeFirst && d >= L[i].start ? 1 : 0);
@@ -153,6 +188,7 @@ export function plan(g: Game, save: Save): Plan {
         if (rank[i] < goal[i]) {
           slack[i] = left[i][k] - (upTo[goal[i]] - upTo[rank[i]] - prog[i]);
           for (const q of dated[i]) if (q.k > k && q.rank > rank[i] && q.rank <= goal[i]) slack[i] = Math.min(slack[i], left[i][q.k] - (upTo[goal[i]] - upTo[q.rank - 1]));
+          for (const q of lastCall[i]) if (q.rank > rank[i] && q.rank <= goal[i]) slack[i] = Math.min(slack[i], left[i][k] - left[i][Math.max(q.k, k)] - (upTo[q.rank] - upTo[rank[i]] - prog[i]));
         }
         eff[i] = slack[i]; ready[i] = 0;
       }
@@ -163,6 +199,7 @@ export function plan(g: Game, save: Save): Plan {
         let ok = true;
         for (const q of L[i].gates) {
           if (q.rank <= rank[i]) continue;
+          if (q.by && d > q.by) ok = false;
           const now = q.rank === rank[i] + 1, matters = wanted && q.rank <= goal[i];
           if (q.stat && stat[q.stat] < q.level!) {
             if (now) ok = false;
@@ -215,6 +252,7 @@ export function plan(g: Game, save: Save): Plan {
     const look = (need: number, have: number) => { if (have < need && (!worst || need - have > worst.need - worst.have)) worst = { need, have }; };
     look(target[i] - from, maybeDays[i].length);
     for (const q of L[i].gates) if (q.from && q.rank > from && q.rank <= target[i]) look(target[i] - q.rank + 1, maybeDays[i].filter(d => d >= q.from!).length);
+    for (const q of L[i].gates) if (q.by && q.rank > from && q.rank <= target[i]) look(q.rank - from, maybeDays[i].filter(d => d <= q.by!).length);
     return worst as { need: number; have: number } | null;
   });
 
@@ -291,8 +329,9 @@ export function advance(g: Game, save: Save, p: Plan, followed: boolean): { save
   s.date = next.date; s.slot = next.slot;
   const fresh = plan(g, s);
   if (!followed) return { save: s, plan: fresh };
-  const favs = new Set(s.favs ?? []), bad = (ms: Miss[]) => ms.reduce((a, m) => a + (favs.has(m.id) ? 100 : 1), 0);
-  if (bad(fresh.misses) <= bad(p.misses)) return { save: s, plan: fresh };
+  // Losing the extra weeks is worse too, even if as many people get finished.
+  const bad = (x: Plan) => missed(s, x) + (x.early ? .5 : 0);
+  if (bad(fresh) <= bad(p)) return { save: s, plan: fresh };
   const certain = new Map(fresh.misses.map(m => [m.id, m]));
   return { save: s, plan: { ...p, steps: p.steps.slice(1), misses: p.misses.map(m => certain.get(m.id)?.certain ? { ...certain.get(m.id)!, reached: m.reached } : m) } };
 }

@@ -38,7 +38,7 @@ R8: +3 ask him to explain | +3 react with excitement | +3 thank him for the meal
 R9: +3 say you feel a bit down
 R10: any
 # kawakami
-source: https://www.rpgsite.net/feature/5473-persona-5-confidant-guide-death-tae-takemi
+source: https://www.rpgsite.net/feature/5473-persona-5-royal-kawakami-confidant-guide-temperance-choices-romance-gifts
 R1: +3 agree to keep it quiet
 R2: +2 yes, it pains you | +2 deny anything weird | +2 (phone) any
 R3: +2 say they help, or suggest real cooking | +3 promise to request her more | +2 (phone) say thanks
@@ -123,6 +123,7 @@ R9: +3 say it's fine, or joke about holiday hours | +3 any yes | +3 say you reme
 R10: +3 friends: any. Romance: ask if it's a loved one | +3 friends: say you're ready. Romance: any
 # akechi
 source: https://www.rpgsite.net/feature/9601-persona-5-royal-akechi-confidant-guide-justice-choices-unlocks
+R1: (no choice, it comes with the story)
 R2: +2 say he never seems free | +2 aim with care, or hit it hard | +3 say you notice a lot | +2 (phone) ask if you'd be rivals
 R3: +3 say you should have known | +2 (phone) say it was fun
 R4: +3 say you love this place | +3 ask what he'd suggest | +2 agree it's nice | +3 say you cook a lot, or only microwave | +2 (phone) say you sort of understand
@@ -130,6 +131,8 @@ R5: +2 ask if he's used guns before | +3 ask if he dreamed of being a hero | +2 
 R6: +3 notice how long it's been | +2 say he's had it hard | +3 say it's nothing, or that you'll stay as long as he does | +3 say you feel it too | +2 say you get along, or that you're alike | +3 agree with him | +2 (phone) half apologise
 R7: +3 say that's the fun part | +3 say you refused to lose | call him your rival (this matters for a later scene) | (phone) remind him you're rivals
 R8: +3 say you'd have won for sure | +2 say he really can't stand losing | accept (this matters for a later scene)
+R9: (no choice, it comes with the story if you reached rank 8 in time)
+R10: (no choice, it comes with the story if you reached rank 8 in time)
 # yusuke
 source: https://www.rpgsite.net/feature/9380-persona-5-yusuke-confidant-guide-emperor-choices-unlocks
 R1: +3 warn him you'll want plenty

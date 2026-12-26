@@ -1,19 +1,23 @@
 {
   "name": "still-got-time",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Can you still max everyone? A rescue planner for Persona 5 Royal, Persona 4 Golden, Persona 3 Reload and Metaphor: ReFantazio.",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "build:web": "node build.mjs web",
     "test": "node --test \"test/*.test.ts\"",
+    "smoke": "npm run build:web && node test/smoke.mjs dist",
     "check": "tsc --noEmit && npm test",
     "tauri": "tauri"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^22.0.0",
+    "axe-core": "4.14.1",
     "esbuild": "^0.25.0",
+    "playwright-core": "1.66.1",
     "qr": "^0.7.2",
     "typescript": "^5.7.0"
   }

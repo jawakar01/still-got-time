@@ -37,7 +37,7 @@ test("a time of day we don't know is flagged, not guessed silently", async () =>
 });
 test("saves before or after the days we plan for say so", async () => {
   const early = await app.readSave(p5r({ ...five, day: 9 })); assert.equal(early.outside, "before"); assert.equal(early.date, "2016-04-12");
-  assert.equal((await app.readSave(p5r({ ...five, day: 280 }))).outside, "after"); assert.equal((await app.readSave(p3r({ ...three, month: 3, day: 1 }))).outside, "after");
+  assert.equal((await app.readSave(p5r({ ...five, day: 320 }))).outside, "after"); const jan = await app.readSave(p5r({ ...five, day: 290 })); assert.equal(jan.outside, undefined); assert.equal(jan.date, "2017-01-16"); assert.equal((await app.readSave(p3r({ ...three, month: 3, day: 1 }))).outside, "after");
 });
 test("damaged, unknown and wrong files stop with a plain message", async () => {
   const cut = p5r(five).slice(0, -16), flipped = p5r(five); flipped[200] ^= 1; const p3cut = p3r(three).slice(0, 3000);

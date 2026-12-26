@@ -1,19 +1,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { plan, advance, mightBeOpen, inRanges, addDays, parseAnswers, targetOf, isFree, type Save } from "../src/planner.ts";
+import { plan, advance, gameOf, mightBeOpen, inRanges, addDays, parseAnswers, targetOf, isFree, type Game, type Link, type Save } from "../src/planner.ts";
 import { load, fresh, replay, finished } from "./helpers.ts";
 
 /** `least`: people a save with nothing done must still finish from each date. Set just under what the planner manages today. */
 export function gameTests(id: string, least: Record<string, number>) {
   const g = load(id);
+  /** Every day someone could possibly be seen between two dates. */
+  const daysTo = (g: Game, l: Link, a: string, b: string) => { let n = 0; for (let d = a; d <= b; d = addDays(d, 1)) if ((["day", "night"] as const).some(h => !inRanges(d, h, g.closed) && mightBeOpen(g, l, d, h))) n++; return n; };
   test(`${id}: data is sane`, () => {
     const ids = new Set(g.links.map(l => l.id)); assert.equal(ids.size, g.links.length);
     const range = /^\d{4}-\d\d-\d\d(\.\.\d{4}-\d\d-\d\d)?( day| night)?$/;
     for (const list of [g.closed, g.home, g.rain, g.holidays, g.noSchool, ...g.links.map(l => l.closed)]) for (const r of list ?? []) assert.match(r, range);
     for (const l of g.links) {
       assert(l.start >= g.start && l.start <= g.end, l.id);
-      for (const w of [l.days, l.maybe, ...(l.when ?? []).map(x => x.days)]) if (w && w !== "all") for (const d of w.split(" ")) assert.match(d, /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Hol|Rain)$/, l.id);
+      for (const w of l.when ?? []) if (w.dates) for (const d of w.dates.split(" ")) assert.match(d, /^\d\d-\d\d$/, l.id);
+      for (const w of [l.days, l.maybe, ...(l.when ?? []).flatMap(x => [x.days, x.maybe])]) if (w && w !== "all") for (const d of w.split(" ")) assert.match(d, /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Hol|Rain)$/, l.id);
       for (const gt of l.gates) {
         assert(gt.rank >= 1 && gt.rank <= g.maxRank);
         if (gt.stat) assert(g.stats.includes(gt.stat) && gt.level! <= g.statMax);
@@ -35,15 +38,17 @@ export function gameTests(id: string, least: Record<string, number>) {
     const p = replay(g, fresh(g, { date })); assert(finished(g, p) >= n, `only ${finished(g, p)}`);
   });
   test(`${id}: "can't be done" is only said when it is true`, () => {
+    const whole = g;
     for (const date of Object.keys(least)) {
-      const s = fresh(g, { date });
-      for (const m of plan(g, s).misses) {
+      const s = fresh(whole, { date }), p = plan(whole, s), g = gameOf(whole, p);
+      for (const m of p.misses) {
         const l = g.links.find(x => x.id === m.id)!, from = l.freeFirst ? 1 : 0; let short = false;
         // count every day they could possibly be seen, from today and from each dated rank
         for (const [rank, start] of [[from + 1, date], ...l.gates.filter(q => q.from && q.rank > from && q.rank <= targetOf(g, l)).map(q => [q.rank, q.from!])] as [number, string][]) {
-          let n = 0; for (let d = start > date ? start : date; d <= g.end; d = addDays(d, 1)) if ((["day", "night"] as const).some(h => !inRanges(d, h, g.closed) && mightBeOpen(g, l, d, h))) n++;
+          const n = daysTo(g, l, start > date ? start : date, g.end);
           if (n < targetOf(g, l) - rank + 1) short = true;
         }
+        for (const q of l.gates) if (q.by && q.rank <= targetOf(g, l) && daysTo(g, l, date, q.by) < q.rank - from) short = true;
         assert.equal(m.certain, short, `${m.id} on ${date}`);
         assert.equal(/couldn't fit/.test(m.why), !short);
       }
