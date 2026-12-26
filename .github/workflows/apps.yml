@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       apk_from: { description: "Only test this apk: the number of an earlier run, or a release like v0.1.0. Leave empty to build.", required: false, default: "" }
+      swipe: { description: "Test with swipe navigation instead of three buttons.", required: false, type: boolean, default: false }
+      phone: { description: "default is the light phone. google_apis has Google's services, and its graphics program often shuts the whole phone down.", required: false, default: "default" }
   push: { tags: ["v*"] }
 permissions: { contents: read, actions: read }
 jobs:
@@ -87,15 +89,13 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
-          target: google_apis
+          target: ${{ inputs.phone || 'default' }}
           arch: x86_64
           profile: pixel_6
-          # With the usual 2 cores and little memory the phone froze, or shut down halfway.
-          cores: 4
-          ram-size: 4096M
+          ram-size: 3072M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
-          script: adb install StillGotTime.apk && node test/android.mjs pictures
+          script: SWIPE=${{ inputs.swipe && 1 || '' }}; export SWIPE; adb install StillGotTime.apk && node test/android.mjs pictures
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: android-pictures, path: pictures }
