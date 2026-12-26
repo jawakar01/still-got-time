@@ -100,7 +100,7 @@ Yes. Pick your game, then choose **Show me the Confidant answers** on the first 
 This is an early version.
 
 - Reading saves has only been tested with made-up files, not real ones. Check the values it shows before you use the plan. Persona 4 Golden needs the most care.
-- The Android app has only been tested on a pretend phone so far. The web version is tested in WebKit, which Safari is built on, but not on a real iPhone.
+- The Android app has been tried on one real phone and several pretend ones. The web version is tested in WebKit, which Safari is built on, but not on a real iPhone.
 - The Persona recipes follow each game's fusion rules, but they haven't been tried in the real games.
 - In Persona 4 Golden, only one of Dojima and Nanako is home each evening, and no guide lists every night. The plan can name the wrong one.
 - Persona 5 Royal's third semester is planned up to 1 February, but who is around on each of those days comes from one guide.
