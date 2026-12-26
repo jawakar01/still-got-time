@@ -13,7 +13,7 @@ Unofficial fan project, not connected to Atlus or Sega.
 - **Tells you what to say.** Every person in all four games has answers for each rank, and you can read them without a save or a date.
 - **Helps with Personas.** For each person you see every Persona that matches them, its level and one easy way to make it. For Caroline & Justine and for Margaret, who ask for certain Personas, each rank has the full steps.
 - **Tells you what happens by itself.** Some bonds rank up with the story. You see which ones, and on which day.
-- **Starts over when you want.** "Remove my data" on the Today screen clears one game, and you can undo it.
+- **Starts over when you want.** The "Start over" button at the top of the Today screen clears one game, so you can add a different save. You can undo it, and the save file in your game is never touched.
 - **Moves to your phone.** The PC shows a QR code and the phone scans it. The code holds the game, date, time of day, stats and ranks, and nothing else.
 - **Hides spoilers.** Late-game names and the best answers stay hidden until you ask for them.
 - **Works offline.** Nothing you enter leaves your device, unless you show someone the code.

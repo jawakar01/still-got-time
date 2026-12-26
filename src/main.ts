@@ -118,7 +118,7 @@ const note = () => notice ? `<p class="notice" role="alert">${esc(notice)}</p>` 
 const back = () => st.saves[st.cur] ? button("closepanel", "Back to my plan", "quiet") : "";
 function startScreen(): string {
   const g = G(), open = CAN_OPEN(g), type = button("type", "I'll type it in myself", open || phone ? "" : "go big");
-  return `<main class="narrow start"><h1>${big("Where are you?")}</h1>${note()}${!st.saves[st.cur] && st.cleared[st.cur] ? `<p class="notice" role="status">Your ${esc(g.title)} progress is cleared. ${button("unreset", "Undo", "quiet")}</p>` : ""}
+  return `<main class="narrow start"><h1>${big("Where are you?")}</h1>${note()}${!st.saves[st.cur] && st.cleared[st.cur] ? `<div class="notice again" role="status"><p>All clear. Now put in your real ${esc(g.title)} progress. The save file in your game wasn't touched.</p>${button("unreset", "Undo")}</div>` : ""}
     ${pc && open ? `<section class="card">${slotList()}</section><div class="act">${fileButton("Choose a file")}${type}</div>`
       : `${open ? "" : `<p class="lead">${pc || !phone ? "I can't open saves from this game yet, so tell me where you are. It takes about two minutes." : "Scan the code from your PC, or tell me where you are."}</p>`}
         <div class="choices">${phone ? button("scan", "Scan from my PC", "go big") : ""}${open ? fileButton("Open a save file", phone ? "" : "go big") : ""}${type}</div>
@@ -209,12 +209,13 @@ function today(p: Plan): string {
     : [sure ? `${sure} can't be done any more.` : "", n - sure ? `I couldn't fit ${n - sure} ${sure ? "others " : ""}in.` : ""].filter(Boolean).join(" ");
   const same = x && x.date === s.date && x.slot === s.slot;
   return `<div class="hero">${calendar(s)}<section class="verdict"><h1 aria-live="polite">${big(p.ok ? "Yes, you can still max everyone" : `You can still max ${total - n} of ${total}`)}</h1><p class="lead">${sub}</p>
+    <div class="again"><p>Wrong save, or just testing?</p>${button("reset", "Start over", "big")}</div>
     <div class="next"><div class="step-now">${!x ? `<h2>That's the last day</h2><p>Nothing left to plan. Nice run.</p>` : `<p class="when">${same ? "Do this now" : `Your next free time: ${nice(x.date)}, ${time(x.slot)}`}</p>
       <h2 class="${x.kind}">${esc(stepTitle(x))}</h2>${stepDetail(x) ? `<p class="lead">${esc(stepDetail(x))}</p>` : ""}${why(p) ? `<p class="why">${esc(why(p))}</p>` : ""}${x.kind === "link" && !hidden(link(x.id)) && link(x.id).note ? `<p class="small">${esc(link(x.id).note)}</p>` : ""}${x.kind === "link" ? carry(link(x.id)) : ""}
       ${x.kind === "buffer" ? `<p class="small">Time set aside for dungeons. If you don't need it, see a friend instead.</p>` : ""}
       ${x.kind === "link" ? button("hangout", "I'm meeting them now", "", { id: x.id }) : ""}
       <div class="act">${button("done", "Done, next slot", "go", {}, p.steps.length < 2)}${button("skip", "I did something else", "", {}, p.steps.length < 2)}</div>`}</div>${x ? comingUp(p) : ""}</div>
-    ${storyNote()}${button("undo", "Undo", "quiet undo", {}, !history.length)}${pc ? button("send", "Send to my phone", "quiet undo") : ""}${button("start", phone ? "Scan or load again" : "Load a newer save", "quiet undo")}${button("reset", "Remove my data", "quiet undo")}</section></div>${yearStrip(p)}`;
+    ${storyNote()}${button("undo", "Undo", "quiet undo", {}, !history.length)}${pc ? button("send", "Send to my phone", "quiet undo") : ""}${button("start", phone ? "Scan or load again" : "Load a newer save", "quiet undo")}</section></div>${yearStrip(p)}`;
 }
 
 function waiting(l: Link, r: number, s: Save): string {
@@ -294,7 +295,7 @@ function settings(): string {
   const pace = [[0, "Every hangout ranks up"], [6, "Best answers, matching Persona"], [3, "Good answers"], [2, "Mixed answers"], [1, "Every rank takes two hangouts"]] as [number, string][];
   return `<div class="narrow"><h1>${big("Settings")}</h1><section class="card"><h2>Today's date</h2>${datePicker(s)}</section><section class="card"><h2>Your stats</h2>${statList()}</section>
     <section class="card"><h2>Your progress</h2><p class="small">${phone ? "Bring it over from your PC, or open a save again." : "Load a newer save, or take your plan to your phone."}</p><div class="act">${button("start", phone ? "Scan or load again" : "Load a newer save")}${phone ? "" : button("send", "Send to my phone")}</div>
-      <h3>Just testing, or typed something wrong?</h3><p class="small">This clears your ${esc(g.title)} date, stats and ranks, so you can put in the real ones. You can undo it.</p>${button("reset", `Remove my ${g.title} data`)}</section>
+      <h3>Just testing, or typed something wrong?</h3><p class="small">This clears your ${esc(g.title)} date, stats and ranks from this app, so you can put in the real ones. The save file in your game stays as it is. You can undo it.</p>${button("reset", "Start over", "big")}</section>
     <section class="card"><h2>Spoilers</h2>${namesToggle()}${toggle("answers", st.answers, "Show answers")}</section>
     <section class="card"><h2>What the plan assumes</h2><p class="small">These are estimates. Change them to match how you play.</p>
       <label>How hangouts go<select data-c="pace">${pace.map(([v, t]) => `<option value="${v}" ${v === s.pace ? "selected" : ""}>${t}</option>`).join("")}</select></label>

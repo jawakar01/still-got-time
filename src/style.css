@@ -96,6 +96,7 @@ main{padding:14px 16px calc(116px + var(--low));max-width:1320px;margin:auto}
 .code{background:#fff;width:min(340px,84vw);margin:18px 0;padding:6px}.code svg{display:block;width:100%;height:auto}.send ol{padding-left:28px;margin:12px 0}.send ol li{margin:4px 0}
 .cam{position:relative;aspect-ratio:1;max-width:460px;background:#000;overflow:hidden;clip-path:var(--btn)}.cam video{width:100%;height:100%;object-fit:cover}
 .undo+.undo{margin-left:18px}
+.again{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:12px 0}.again p{margin:0;flex:1 1 150px}.again button{flex:none}@media(min-width:700px){.verdict .again{justify-content:flex-start}.verdict .again p{flex:none}}
 
 .num{font-family:var(--head);line-height:.9;font-variant-numeric:lining-nums}.left{margin:0;font-weight:700}
 .next{background:var(--next);color:var(--nink);padding:20px;margin:16px 0 8px}.next .small{color:var(--ndim)}.next h2{font-size:clamp(30px,8.4vw,44px);margin:4px 0}.when{font-weight:700;margin:0}
