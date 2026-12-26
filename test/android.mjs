@@ -17,9 +17,9 @@ function screen() {
 async function find(what, seconds = 25) {
   for (let i = 0; i < seconds; i++) { const now = screen(), hit = now.find(x => what.test(x.text)); if (hit) return hit;
     // A slow pretend phone sometimes covers our app with "Pixel Launcher isn't responding". Ours freezing is still a failure.
-    const stuck = now.find(x => /isn't responding/.test(x.text)), wait = now.find(x => x.text === "Wait");
+    const stuck = now.find(x => /isn't responding/.test(x.text)), close = now.find(x => x.text === "Close app");
     if (stuck && /Still Got Time/i.test(stuck.text)) { picture("frozen"); throw new Error(stuck.text); }
-    if (stuck && wait) { console.log("Not our app: " + stuck.text); adb("shell", "input", "tap", String(Math.round(wait.x)), String(Math.round(wait.y))); }
+    if (stuck && close) { console.log("Not our app: " + stuck.text); adb("shell", "input", "tap", String(Math.round(close.x)), String(Math.round(close.y))); }
     await sleep(1000);
   }
   picture("stuck"); throw new Error(`Never saw ${what}. On screen: ${screen().map(x => x.text).join(" | ")}`);
