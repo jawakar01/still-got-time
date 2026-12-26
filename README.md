@@ -23,19 +23,19 @@
 
 ![Demo: open a save, see the plan, look up answers and Personas, then switch between the four games](docs/images/demo.webp)
 
-Pick your save, and the app plans every free day you have left. The apps work offline, and nothing ever changes your save. The saves in these pictures are made up.
+Pick your save, and the app plans every free day you have left. The apps work offline, and nothing ever changes your save. The saves in these pictures are test data.
 
 ## What you get
 
 ![Four screens. Who is left and when to finish them, a plan for every day, Personas that match a person and how to make them, and the best answers for each rank](docs/images/features.webp)
 
-- **Your next move, with the reason.** The first screen says what to do right now and why.
-- **Full steps for the hard ones.** Caroline & Justine and Margaret ask for certain Personas. Each rank has the recipe.
-- **The third semester.** The Persona 5 Royal plan goes on to 1 February if January can still open, and says so if it can't.
-- **What happens by itself.** Some bonds rank up with the story. You see which ones and on which day.
-- **PC to phone.** The PC shows a QR code and the phone scans it.
-- **Spoilers stay hidden.** Late-game names and answers don't show until you ask for them.
-- **Start over any time.** Loaded the wrong save? One button clears that game, and you can undo it.
+- The first screen tells you what to do right now, and why.
+- Caroline & Justine and Margaret ask for certain Personas, so each of their ranks has the fusion recipe.
+- The Persona 5 Royal plan runs to 1 February if you can still unlock January. If you can't, it says so.
+- Some bonds rank up with the story. You can see which ones, and on which day.
+- To move your progress to your phone, scan the QR code on your PC.
+- Late-game names and answers stay hidden until you ask for them.
+- If you load the wrong save, one button clears that game. You can undo it.
 
 ## The games
 
@@ -99,8 +99,8 @@ Yes. Pick your game, then choose **Show me the Confidant answers** on the first 
 
 This is an early version.
 
-- Reading saves has only been tested with made-up files, not real ones. Check the values it shows before you use the plan. Persona 4 Golden needs the most care.
-- The Android app has been tried on one real phone and several pretend ones. The web version is tested in WebKit, which Safari is built on, but not on a real iPhone.
+- Save reading works on my own Steam saves: 16 from Persona 5 Royal and 15 from Persona 3 Reload. They all opened, but nobody has compared every value with the game, so check the numbers before you use the plan. Persona 4 Golden has only been tested with synthetic saves and needs the most care.
+- The Android app has run on one real phone and on the Android emulator. The web version is tested in WebKit, the engine behind Safari, but not on a real iPhone.
 - The Persona recipes follow each game's fusion rules, but they haven't been tried in the real games.
 - In Persona 4 Golden, only one of Dojima and Nanako is home each evening, and no guide lists every night. The plan can name the wrong one.
 - Persona 5 Royal's third semester is planned up to 1 February, but who is around on each of those days comes from one guide.
@@ -122,26 +122,25 @@ npm run build
 
 | Command | What it does |
 | --- | --- |
-| `npm run check` | Checks the code and runs the tests |
-| `npm run build` | Makes the screens in `dist/` |
-| `npm run smoke` | Makes the website and uses it in a real browser, at five screen sizes. Set `SMOKE_CHANNEL` to `chrome` or `msedge` to use the one you have |
-| `npx tauri build --no-bundle` | Makes the Windows app. This also needs [Rust](https://rustup.rs) |
+| `npm run check` | Checks formatting and types, then runs the tests. On a PC with Steam saves, it tests those too, without changing them |
+| `npm run format` | Formats the code with Prettier |
+| `npm run build` | Builds the front end into `dist/` |
+| `npm run smoke` | Builds the website and runs the end-to-end test in a real browser, at five screen sizes. Set `SMOKE_CHANNEL` to `chrome` or `msedge` to use the one you have |
+| `npx tauri build --no-bundle` | Builds the Windows app. This also needs [Rust](https://rustup.rs) |
 
-How changes go online, and how to undo a bad one: [docs/running-it.md](docs/running-it.md).
-
-GitHub makes both apps with [this workflow](.github/workflows/apps.yml) and the web version from [this small project](https://github.com/still-got-time/still-got-time.github.io).
+GitHub Actions builds both apps with [this workflow](.github/workflows/apps.yml). The web version is deployed from [a separate repo](https://github.com/still-got-time/still-got-time.github.io). [docs/running-it.md](docs/running-it.md) covers deploying and rolling back.
 
 ```
 data/        dates, ranks, answers and Personas for each game
 src/         the planner, the save readers and the screens
-src-tauri/   the Windows and Android app around them
+src-tauri/   the Tauri shell for Windows and Android
 test/        tests for the plans, saves and recipes
-docs/        where the facts come from, and how saves are laid out
+docs/        data sources and save file formats
 ```
 
 ## Credits
 
-Made by [jawakar01](https://github.com/jawakar01) with help from [Claude](https://claude.com/claude-code).
+I ([jawakar01](https://github.com/jawakar01)) designed and directed this, and [Claude](https://claude.com/claude-code) wrote most of the code. The dates and answers come from guides, all credited below.
 
 <details>
 <summary>Guides, tools, fonts and logos this project uses</summary>
@@ -152,7 +151,7 @@ Made by [jawakar01](https://github.com/jawakar01) with help from [Claude](https:
 - Persona 4 Golden's days are tested against the full walkthroughs on [SteamAH](https://steamah.com/persona-4-golden-100-walkthrough-day-by-day/) and [GameWith](https://gamewith.jp/persona4/540849)
 - Persona levels, skills and fusion rules: [megaten-fusion-tool](https://github.com/aqiu384/megaten-fusion-tool) by aqiu384, public domain. The twins' and Margaret's requests are checked against RPG Site, [Samurai Gamers](https://samurai-gamers.com/persona-5/strength-confidant-justine-caroline/), [SegmentNext](https://segmentnext.com/persona-5-strength-confidant) and [GamePretty](https://gamepretty.com/persona-4-golden-margaret-social-link-fusion-guide/)
 - More's tasks and Neuras's relics in Metaphor: [Sportskeeda](https://www.sportskeeda.com/esports/metaphor-refantazio-more-guide-how-to-unlock-bond-ranks-abilities), Gamer Guides and GameLeap
-- Reading saves: [Persona Save Lab](https://github.com/Luckyseer/p3r-save-editor) by Luckyseer, MIT licence, in `vendor/`. Where things are in Persona 4 Golden saves: [P4G Save Tool](https://github.com/fendevel/P4G-Save-Tool) and [p4g-32bit-to-switch](https://github.com/nnesu/p4g-32bit-to-switch), both MIT
+- Reading saves: [Persona Save Lab](https://github.com/Luckyseer/p3r-save-editor) by Luckyseer, MIT licence, in `vendor/`. Persona 4 Golden save offsets: [P4G Save Tool](https://github.com/fendevel/P4G-Save-Tool) and [p4g-32bit-to-switch](https://github.com/nnesu/p4g-32bit-to-switch), both MIT
 - QR codes: [qr](https://github.com/paulmillr/qr) by Paul Miller, MIT licence
 - Game logos: trademarks of Atlus and Sega, copies from Wikimedia Commons, in `assets/logos/`. The MIT licence below doesn't cover them.
 - Fonts: Anton, Bowlby One, Barlow, Montserrat, Playfair Display SC and Spectral, SIL Open Font License

@@ -1,0 +1,19 @@
+# Generated or third-party
+dist
+downloads
+vendor
+src-tauri/target
+src-tauri/gen
+src-tauri/icons
+package-lock.json
+
+# Compact data tables, one record per line
+data
+test/fusion-tables.json
+
+# Prose and hand-written pages
+*.md
+*.html
+
+# Local only
+.claude

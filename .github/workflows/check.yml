@@ -13,7 +13,7 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm run check
       - run: npm run build
-  # Uses the finished website like a person would. WebKit is what Safari is built on.
+  # End-to-end tests of the built website. WebKit is the engine behind Safari.
   browsers:
     runs-on: ubuntu-latest
     timeout-minutes: 15
