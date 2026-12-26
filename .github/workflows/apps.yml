@@ -5,8 +5,8 @@ on:
     inputs:
       apk_from: { description: "Only test this apk: the number of an earlier run, or a release like v0.1.0. Leave empty to build.", required: false, default: "" }
       swipe: { description: "Test with swipe navigation instead of three buttons.", required: false, type: boolean, default: false }
-      phone: { description: "default is the light phone. google_apis has Google's services, and its graphics program often shuts the whole phone down.", required: false, default: "default" }
-      gpu: { description: "What stands in for the phone's graphics chip.", required: false, default: "swiftshader_indirect" }
+      phone: { description: "default is the light phone. google_apis has Google's services.", required: false, default: "default" }
+      gpu: { description: "What stands in for the phone's graphics chip. The older swiftshader_indirect often shuts the whole phone down.", required: false, default: "swangle_indirect" }
   push: { tags: ["v*"] }
 permissions: { contents: read, actions: read }
 jobs:
@@ -95,7 +95,7 @@ jobs:
           profile: pixel_6
           ram-size: 3072M
           disable-animations: true
-          emulator-options: -no-window -gpu ${{ inputs.gpu || 'swiftshader_indirect' }} -noaudio -no-boot-anim -camera-back emulated
+          emulator-options: -no-window -gpu ${{ inputs.gpu || 'swangle_indirect' }} -noaudio -no-boot-anim -camera-back emulated
           script: SWIPE=${{ inputs.swipe && 1 || '' }}; export SWIPE; adb install StillGotTime.apk && node test/android.mjs pictures
       - uses: actions/upload-artifact@v7
         if: always()
