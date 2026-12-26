@@ -1,6 +1,6 @@
-import { plan, advance, parseAnswers, targetOf, deadlineOf, weekday, addDays, type Answers, type Link, type Miss, type Plan, type Save, type Step } from "./planner.ts";
+import { plan, advance, parseAnswers, targetOf, deadlineOf, weekday, addDays, type Answers, type Auto, type Link, type Miss, type Plan, type Save, type Step } from "./planner.ts";
 import { games, blank, empty, restore, monthsOf, daysOf, daysLeft, rankOf, type State } from "./state.ts";
-import { finishes, reason, type Opens } from "./reasons.ts";
+import { finishes, reason, storyRanks, type Opens } from "./reasons.ts";
 import * as motion from "./motion.ts";
 import { fromCode, toCode } from "./share.ts";
 import { startCamera } from "./scan.ts";
@@ -21,8 +21,8 @@ let P: Plan | null = null, history: string[] = [], openRanks = new Set<string>()
 const loaded: Record<string, Answers> = {};
 
 const app = document.getElementById("app")!;
-/** Screens in front of the plan: how to begin, checking the values, sending to the phone, and scanning. */
-type Panel = { at: "start" } | { at: "form"; from: "type" | "save" | "scan"; unsure?: boolean; early?: boolean } | { at: "send" } | { at: "scan" };
+/** Screens in front of the plan: how to begin, checking the values, sending to the phone, scanning, and answers without a plan. */
+type Panel = { at: "start" } | { at: "form"; from: "type" | "save" | "scan"; unsure?: boolean; early?: boolean } | { at: "send" } | { at: "scan" } | { at: "answers" };
 let panel: Panel | null = null, notice = "";
 const tauri = (window as any).__TAURI__, phone = /Android/.test(navigator.userAgent), pc = !!tauri && !phone;
 const G = () => games[st.cur], checking = () => panel?.at === "form";
@@ -35,6 +35,11 @@ const link = (id: string) => G().links.find(l => l.id === id)!;
 /** Some people spoil the story just by being listed, so they stay hidden until met or until names are turned on. */
 const hidden = (l: Link) => !!l.spoiler && !st.names && !(S().ranks[l.id] > 0);
 const label = (l: Link) => hidden(l) ? `Hidden person (${l.arcana})` : l.name;
+/** Story bonds follow the same rule: hidden until the day they begin. */
+const shy = (a: Auto) => !!a.spoiler && !st.names && !(S().date >= (a.ranks[1] ?? "9"));
+const autoName = (a: Auto) => shy(a) ? `Hidden person (${a.arcana})` : a.name;
+type StoryRank = ReturnType<typeof storyRanks>[number];
+const storyText = (x: StoryRank) => { const a = G().auto.find(y => y.id === x.id), n = a ? autoName(a) : label(link(x.id)); return x.from ? `${n} goes from rank ${x.from} to ${x.to}` : `${n} starts at rank ${x.to}`; };
 
 function store() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* storage is full or off: the app still works until it closes */ } }
 let due = 0;
@@ -91,8 +96,8 @@ const statList = () => `<div class="stats">${G().stats.map(k => `<div class="row
 
 // ---------- screens
 
-const SHORT = ["Persona 5", "Persona 3", "Metaphor"];
-const gameTabs = () => `<nav class="games" aria-label="Game">${games.map((g, i) => `<button data-a="game" data-id="${i}" class="g-${g.id}" aria-label="${esc(g.title)}" ${i === st.cur ? `aria-current="true"` : ""}><img src="logos/${g.id}.svg" alt=""></button>`).join("")}</nav>`;
+const SHORT = ["Persona 5", "Persona 3", "Metaphor", "Persona 4"];
+const gameTabs = () => `<nav class="games" aria-label="Game">${games.map((g, i) => `<button data-a="game" data-id="${i}" class="g-${g.id}" aria-label="${esc(g.title)}" ${i === st.cur ? `aria-current="true"` : ""}><img src="logos/${g.id}.${g.id === "p4g" ? "webp" : "svg"}" alt=""></button>`).join("")}</nav>`;
 const CAN_OPEN = (g = G()) => g.id !== "metaphor";
 /** One slot in the list of saves found on this PC. */
 interface Row { saved: number; found?: Found; problem?: string }
@@ -103,7 +108,7 @@ function slotList(): string {
   if (!x.rows.length) return `<p class="lead">I couldn't find any ${esc(G().title)} saves on this PC. You can choose the file yourself.</p>`;
   return `<p class="lead">Which one are you playing?</p><div class="slots">${x.rows.map((r, i) => { const f = r.found, no = r.problem ?? (f?.outside === "after" ? "Past the last day I can plan for." : "");
     return `<button data-a="slotpick" data-id="${i}" class="slotrow" ${no ? "disabled" : ""}><b>${f && f.outside !== "before" ? `${nice(f.date)}, ${f.unsure ? "time not sure" : time(f.slot)}` : f ? "The first few days" : "Can't open this one"}</b>
-      <small>${f ? `Level ${f.level} · ${f.hours} ${f.hours === 1 ? "hour" : "hours"} played · ` : ""}saved ${esc(when(r.saved))}${no ? `<br>${esc(no)}` : ""}</small></button>`; }).join("")}</div>${x.busy ? `<p class="small">Still looking.</p>` : ""}`;
+      <small>${f ? `Level ${f.level} · ${f.hours === undefined ? "" : `${f.hours} ${f.hours === 1 ? "hour" : "hours"} played · `}` : ""}saved ${esc(when(r.saved))}${no ? `<br>${esc(no)}` : ""}</small></button>`; }).join("")}</div>${x.busy ? `<p class="small">Still looking.</p>` : ""}`;
 }
 const fileButton = (text: string, cls = "") => `<label class="file ${cls}"><input type="file" data-c="file"><span>${esc(text)}</span></label>`;
 const note = () => notice ? `<p class="notice" role="alert">${esc(notice)}</p>` : "";
@@ -116,7 +121,7 @@ function startScreen(): string {
       : `${open ? "" : `<p class="lead">${pc || !phone ? "I can't open saves from this game yet, so tell me where you are. It takes about two minutes." : "Scan the code from your PC, or tell me where you are."}</p>`}
         <div class="choices">${phone ? button("scan", "Scan from my PC", "go big") : ""}${open ? fileButton("Open a save file", phone ? "" : "go big") : ""}${type}</div>
         ${phone ? `<p class="small">To scan, open Still Got Time on your PC and choose "Send to my phone".${open ? " Playing on a console? Type it in, it takes about two minutes." : ""}</p>` : ""}`}
-    ${back()}<p class="small">Unofficial fan project. Not connected to Atlus or Sega.</p></main>`;
+    ${back() || `<section class="card"><h2>Only want the answers?</h2><p>You don't need a save or a date for those.</p>${button("justanswers", "Show me the answers")}</section>`}<p class="small">Unofficial fan project. Not connected to Atlus or Sega.</p></main>`;
 }
 function sendScreen(): string {
   const s = S(); let code = ""; try { code = encodeQR(toCode(G(), s), "svg", { ecc: "medium", border: 3 }); } catch { /* handled below */ }
@@ -130,7 +135,7 @@ function setupScreen(): string {
   const p = panel?.at === "form" ? panel : null, loaded = !!p && p.from !== "type", old = st.saves[st.cur];
   const g = G(), s = S(), around = g.links.filter(l => l.start <= s.date || s.ranks[l.id] > 0), later = g.links.length - around.length;
   return `<main class="narrow"><h1>${big(loaded ? "Does this look right?" : "Where are you?")}</h1><p class="lead">${loaded ? "Fix anything that's off. This only changes the plan, never your save." : `Copy these from ${esc(g.title)}. I'll tell you if you can still max everyone, and what to do next.`}</p>
-    ${p?.early ? `<p class="notice">Your save is from before the first free day, so the plan starts on ${nice(g.start)}.</p>` : p?.unsure ? `<p class="notice">I couldn't tell the time of day from your save. Please check the date and time.</p>` : ""}${old ? `<p class="notice">This replaces the progress you have here now: ${nice(old.date)}, ${time(old.slot)}.</p>` : ""}
+    ${p?.early ? `<p class="notice">Your save is from before the first free day, so the plan starts on ${nice(g.start)}.</p>` : p?.unsure ? `<p class="notice">I'm not certain I read the date and time right. Please check them.</p>` : ""}${old ? `<p class="notice">This replaces the progress you have here now: ${nice(old.date)}, ${time(old.slot)}.</p>` : ""}
     <section class="card"><h2>Today's date</h2>${datePicker(s)}</section>
     <section class="card"><h2>Your stats</h2>${statList()}</section>
     <section class="card"><h2>Your ranks</h2>${around.length ? around.map(l => `<div class="row"><span><b>${esc(label(l))}</b><small>${esc(l.arcana)}</small></span>${stepper("rank", l.id, rankOf(s, l), 0, targetOf(g, l), label(l))}</div>`).join("") : `<p>Nobody to add yet.</p>`}
@@ -158,12 +163,26 @@ function comingUp(p: Plan): string {
 /** Every month on one line: what has gone, today, who gets finished when, and the last days to see people. */
 function yearStrip(p: Plan): string {
   const g = G(), s = S(), ends = finishes(g, p), done = g.links.filter(l => rankOf(s, l) >= targetOf(g, l)).length, now = s.date.slice(0, 7), at = (d: string) => `left:${((+d.slice(8) - .5) / 31 * 100).toFixed(1)}%`;
-  const last = new Map<string, string[]>(); for (const e of ends) { const l = link(e.id); if (l.deadline) last.set(l.deadline, [...last.get(l.deadline) ?? [], label(l)]); }
+  // Someone who only leaves in the game's last two weeks is no warning, that is just the end.
+  const last = new Map<string, string[]>(); for (const e of ends) { const l = link(e.id); if (l.deadline && l.deadline < addDays(g.end, -14)) last.set(l.deadline, [...last.get(l.deadline) ?? [], label(l)]); }
   return `<section class="card year"><h2>The rest of your game</h2><p>${done ? `${done} of ${g.links.length} finished so far. ` : ""}${ends.length ? "Names are on the day the plan finishes them, stats on the day they go up." : done === g.links.length ? "Nobody left to see." : "There isn't time to finish anyone else."}</p><ol>${monthsOf(g).map(m => {
     const gone = m < now, mine = ends.filter(e => e.date.startsWith(m)), stops = [...last].filter(([d]) => d.startsWith(m)).sort(([a], [b]) => a < b ? -1 : 1);
     const rows = [...mine.map(e => ({ d: e.date, html: `<li><b>${+e.date.slice(8)}</b> ${esc(label(link(e.id)))}</li>` })), ...p.steps.flatMap(x => x.kind === "stat" && x.up && x.date.startsWith(m) ? [{ d: x.date, html: `<li class="stat"><b>${+x.date.slice(8)}</b> ${esc(x.stat)} ${x.level}</li>` }] : []), ...stops.map(([d, who]) => ({ d, html: `<li class="stop"><b>${+d.slice(8)}</b> Last day for ${esc(listed(who))}</li>` }))].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
     return `<li class="${gone ? "gone" : m === now ? "now" : ""}"><h3>${MONTHS[+m.slice(5) - 1]}</h3><div class="line-of" aria-hidden="true" style="--f:${gone ? 100 : m === now ? (+s.date.slice(8) - .5) / 31 * 100 : 0}%">${mine.map(e => `<i class="end" style="${at(e.date)}"></i>`).join("")}${stops.map(([d]) => `<i class="stop" style="${at(d)}"></i>`).join("")}${m === now ? `<i class="here" style="${at(s.date)}"></i>` : ""}</div>
       ${m === now ? `<p class="today">Today, ${nice(s.date)}</p>` : ""}${rows.length ? `<ul>${rows.map(r => r.html).join("")}</ul>` : ""}</li>`; }).join("")}</ol></section>`;
+}
+
+/** The next ranks that need no free time, so nobody spends a day trying to get them. */
+function storyNote(): string {
+  const s = S(), next = storyRanks(G()).filter(x => x.date >= s.date), same = next.filter(x => x.date === next[0].date);
+  return next.length ? `<p class="notice auto">Happens by itself ${next[0].date === s.date ? "today" : `on ${nice(next[0].date)}`}: ${esc(listed(same.map(storyText)))}.</p>` : "";
+}
+/** Bonds that need no free time, with the day each rank comes. Their answers show up here too, for the few that have any. */
+function storyList(all: Answers = {}): string {
+  const g = G(), has = !!st.saves[st.cur], now = S().date;
+  return `<h3>These go up by themselves <span>${g.auto.length}</span></h3><p class="small">You don't need to spend free time on them.</p>${g.auto.map(a => { const key = `auto:${a.id}`, open = openRanks.has(key), rows = Object.entries(a.ranks), next = rows.find(([, w]) => w > now && w[0] < "A");
+    return `<div class="person ${open ? "open" : ""}"><button class="name" data-a="who" data-id="${key}" aria-expanded="${open}"><b>${esc(autoName(a))}</b><small>${esc(a.arcana)}${has && next ? ` · rank ${next[0]} on ${nice(next[1])}` : ""}</small></button>
+      ${!open ? "" : `<div class="more">${shy(a) ? `<p>${UNHIDE}</p>` : `${rows.length ? `<ul class="dates">${rows.map(([k, w], i) => `<li><b>${i ? `Rank ${rows[i - 1][0]} to ${k}` : `Rank ${k}`}</b> ${esc(w[0] < "A" ? nice(w) : w)}</li>`).join("")}</ul>` : ""}${a.note ? `<p>${esc(a.note)}</p>` : ""}${all[a.id] ? answerList(a.id, all[a.id]) : ""}`}</div>`}</div>`; }).join("")}`;
 }
 
 function today(p: Plan): string {
@@ -178,22 +197,24 @@ function today(p: Plan): string {
       ${x.kind === "buffer" ? `<p class="small">Time set aside for dungeons. If you don't need it, see a friend instead.</p>` : ""}
       ${x.kind === "link" ? button("hangout", "I'm meeting them now", "", { id: x.id }) : ""}
       <div class="act">${button("done", "Done, next slot", "go", {}, p.steps.length < 2)}${button("skip", "I did something else", "", {}, p.steps.length < 2)}</div>`}</div>${x ? comingUp(p) : ""}</div>
-    ${button("undo", "Undo", "quiet undo", {}, !history.length)}${pc ? button("send", "Send to my phone", "quiet undo") : ""}${button("start", phone ? "Scan or load again" : "Load a newer save", "quiet undo")}</section></div>${yearStrip(p)}`;
+    ${storyNote()}${button("undo", "Undo", "quiet undo", {}, !history.length)}${pc ? button("send", "Send to my phone", "quiet undo") : ""}${button("start", phone ? "Scan or load again" : "Load a newer save", "quiet undo")}${button("reset", "Remove my data", "quiet undo")}</section></div>${yearStrip(p)}`;
 }
 
 function waiting(l: Link, r: number, s: Save): string {
-  const q = l.gates.find(y => y.rank > r && (y.stat ? s.stats[y.stat] < y.level! : y.from ? s.date < y.from : rankOf(s, link(y.link!)) < y.min!));
+  const q = l.gates.find(y => y.rank > r && !y.slot && !y.closed && (y.stat ? s.stats[y.stat] < y.level! : y.from ? s.date < y.from : rankOf(s, link(y.link!)) < y.min!));
   if (s.date < l.start) return `Shows up on ${nice(l.start)}`;
   if (!q) return "";
   return `Rank ${q.rank} needs ${q.stat ? `${q.stat} ${q.level}` : q.from ? `${nice(q.from)} or later` : `${label(link(q.link!))} at rank ${q.min}`}`;
 }
+const byItself = (l: Link) => `Rank 1 happens by itself on ${nice(l.start)}.`;
 function person(l: Link, miss?: Miss, doneBy?: string): string {
   const g = G(), s = S(), r = rankOf(s, l), t = targetOf(g, l), open = selected === l.id, fav = !!s.favs?.includes(l.id), wait = r < t ? waiting(l, r, s) : "";
-  const about = !g.weekdays ? "" : `Around: ${(l.when?.find(w => s.date >= w.from && s.date <= w.to)?.days ?? l.days).replaceAll(" ", ", ").replace(/^all$/, "any day")}, ${l.slot === "any" ? "any time" : time(l.slot)}.`;
+  const set = !l.days && (l.when ?? []).filter(w => w.to >= s.date).slice(0, 5).map(w => nice(w.from));
+  const about = !g.weekdays ? "" : set ? (set.length ? `Next around: ${set.join(", ")}.` : "") : `Around: ${(l.when?.find(w => w.from !== w.to && s.date >= w.from && s.date <= w.to)?.days ?? l.days).replaceAll(" ", ", ").replace(/^all$/, "any day")}, ${l.slot === "any" ? "any time" : time(l.slot)}.`;
   return `<div class="person ${open ? "open" : ""}"><button class="name" data-a="select" data-id="${l.id}" aria-expanded="${open}"><b>${esc(label(l))}${fav ? ` <em>Must finish</em>` : ""}</b>
       <small>${[esc(l.arcana), r < t && l.deadline ? `finish by ${nice(deadlineOf(g, l))}` : "", doneBy ? `planned for ${nice(doneBy)}` : "", esc(wait)].filter(Boolean).join(" · ")}</small>
       ${miss ? `<small class="bad">${esc(miss.why)}. Gets to rank ${miss.reached}.</small>` : ""}</button>${stepper("rank", l.id, r, 0, t, label(l))}
-    ${open ? `<div class="more">${hidden(l) ? `<p>Turn on names in Settings to see more.</p>` : `<p>${esc(about)}${l.rain === "no" ? " Not when it rains." : ""}</p>${l.note ? `<p>${esc(l.note)}</p>` : ""}${l.check ? `<p><b>Not sure:</b> ${esc(l.check)}</p>` : ""}`}
+    ${open ? `<div class="more">${hidden(l) ? `<p>Turn on names in Settings to see more.</p>` : `<p>${esc(about)}${l.rain === "no" ? " Not when it rains." : ""}</p>${l.freeFirst ? `<p>${byItself(l)}</p>` : ""}${l.note ? `<p>${esc(l.note)}</p>` : ""}${l.check ? `<p><b>Not sure:</b> ${esc(l.check)}</p>` : ""}`}
       ${button("fav", fav ? "Stop putting them first" : "Must finish this person", "", { id: l.id })} ${button("days", "See their days", "narrowonly", { id: l.id })}</div>` : ""}</div>`;
 }
 function people(p: Plan): string {
@@ -204,40 +225,47 @@ function people(p: Plan): string {
   // "First" means the plan sees them within the next two weeks or so
   const soon = rest.filter(l => (first[l.id] ?? 1e9) < 28), later = rest.filter(l => !soon.includes(l));
   const group = (title: string, ls: Link[], note = "") => ls.length ? `<h3>${title} <span>${ls.length}</span></h3>${note ? `<p class="small">${note}</p>` : ""}${ls.map(l => person(l, p.misses.find(m => m.id === l.id), last[l.id])).join("")}` : "";
-  return `<h2>Who's left</h2>${group("Do these first", soon)}${group("Can wait", later)}${group("Can't finish in time", miss, "Is one of these your favourite? Tap them and choose \"Must finish this person\".")}${group("Done", done)}
-    <p class="small">Ranks up by itself: ${st.names ? esc(g.auto.join(", ")) : `${g.auto.length} story bonds`}.</p>`;
+  return `<h2>Who's left</h2>${group("Do these first", soon)}${group("Can wait", later)}${group("Can't finish in time", miss, "Is one of these your favourite? Tap them and choose \"Must finish this person\".")}${group("Done", done)}${storyList()}`;
 }
 function planView(p: Plan): string {
   const g = G(), months = [...new Set(p.steps.map(x => x.date.slice(0, 7)))]; if (!months.length) return `<h2>The plan</h2><p>No days left to plan.</p>`;
   if (!months.includes(month)) month = months[0]; const at = months.indexOf(month), by = new Map<string, Record<string, Step>>();
   for (const x of p.steps) if (x.date.startsWith(month)) by.set(x.date, { ...by.get(x.date), [x.slot]: x });
+  const story = storyRanks(g).filter(x => x.date.startsWith(month) && x.date >= S().date), days = [...new Set([...by.keys(), ...story.map(x => x.date)])].sort();
   const cell = (x?: Step) => !x ? `<div class="none">Busy</div>` : `<div class="${x.kind}${x.kind === "link" && x.id === selected ? " hit" : ""}">${esc(stepTitle(x))}${stepDetail(x) ? `<small>${esc(stepDetail(x))}</small>` : ""}</div>`;
   return `<div class="planhead"><h2>${MONTHS[+month.slice(5) - 1]}</h2><div>${button("month", "Earlier", "", { id: months[at - 1] ?? "" }, at === 0)}${button("month", "Later", "", { id: months[at + 1] ?? "" }, at === months.length - 1)}</div></div>
     ${selected ? `<p class="small">Showing ${esc(label(link(selected)))}'s days, highlighted. ${button("select", "Clear", "quiet", { id: selected })}</p>` : ""}
-    <div class="d head"><b>Day</b><div>Daytime</div><div>Evening</div></div>${[...by].map(([d, z]) => `<div class="d"><b>${+d.slice(8)}${g.weekdays ? `<small>${weekday(d)}</small>` : ""}</b>${cell(z.day)}${cell(z.night)}</div>`).join("")}`;
+    <div class="d head"><b>Day</b><div>Daytime</div><div>Evening</div></div>${days.map(d => { const z = by.get(d), up = story.filter(x => x.date === d); return `<div class="d"><b>${+d.slice(8)}${g.weekdays ? `<small>${weekday(d)}</small>` : ""}</b>${z ? cell(z.day) + cell(z.night) : ""}${up.length ? `<div class="auto">By itself: ${esc(listed(up.map(storyText)))}</div>` : ""}</div>`; }).join("")}`;
 }
 
 const POINTS = { p5r: "Points assume you carry a Persona that matches the person.", p3r: "Points, where listed, assume you carry a matching Persona.",
-  metaphor: "In this game answers never change your bond rank. Good ones only give bonus MAG." } as Record<string, string>;
+  metaphor: "In this game answers never change your bond rank. Good ones only give bonus MAG.",
+  p4g: "Points are music notes without a matching Persona. Carry one that matches the person and you get half as many again." } as Record<string, string>;
 function option(text: string): string { // "+3 ? say this" -> points, "not confirmed" flag and text
   const m = /^(\+\d+)? ?(\?)? ?(.*)$/.exec(text)!, t = m[3] === "any" ? "Any answer works" : m[3];
-  return `${esc(t[0].toUpperCase() + t.slice(1))}${m[1] ? ` <b class="pts">${m[1]}${G().id === "metaphor" ? " MAG" : ""}</b>` : ""}${m[2] ? " <small>not confirmed</small>" : ""}`;
+  const two = esc(t[0].toUpperCase() + t.slice(1)).replace(/\. (?=(Daisuke|Ayane|Friends|Romance): )/g, ".<br>"); // one line for each way it can go
+  return `${two}${m[1] ? ` <b class="pts">${m[1]}${G().id === "metaphor" ? " MAG" : ""}</b>` : ""}${m[2] ? " <small>not confirmed</small>" : ""}`;
 }
 const missing = () => `<p>Not added yet. ${button("open", "See the full guide", "quiet", { id: G().guide })}</p>`;
+const UNHIDE = `Turn on "Show everyone's name" to see this person.`;
+const namesToggle = () => toggle("names", st.names, "Show everyone's name, even people I haven't met");
+/** Every rank of one person, opened one at a time. */
+const answerList = (id: string, a: Answers[string]) => `${Array.from({ length: G().maxRank }, (_, i) => i + 1).map(k => { const key = `${id}:${k}`, on = openRanks.has(key), l = k === 1 && G().links.find(x => x.id === id && x.freeFirst);
+  return `<div class="rank"><button data-a="who" data-id="${key}" aria-expanded="${on}">Rank ${k}</button>${!on ? "" : `${l ? `<p class="small">${byItself(l)}</p>` : ""}${!a.ranks[k] ? missing() : `<ol>${a.ranks[k].map(x => `<li>${option(x)}</li>`).join("")}</ol>`}`}</div>`; }).join("")}
+  ${a.source ? button("open", "Where this came from", "quiet", { id: a.source }) : ""}`;
+/** Works with or without a save. Without one there is just nothing to say about where you are. */
 function answersView(): string {
-  const g = G();
+  const g = G(), has = !!st.saves[st.cur];
   if (!st.answers) return `<div class="narrow"><h1>${big("Answers are hidden")}</h1><p class="lead">Some people like to choose for themselves. The plan works either way.</p><p>If you want to know the best thing to say at each rank, turn them on here.</p>${button("answers", "Show answers", "go big")}</div>`;
   const all = loaded[g.id];
-  return `<div class="narrow"><div class="planhead"><h1>${big("Answers")}</h1>${button("answers", "Hide answers")}</div><p class="small">${POINTS[g.id]} Tap a rank to open it.</p>
+  return `<div class="narrow"><div class="planhead"><h1>${big("Answers")}</h1>${button("answers", "Hide answers")}</div><p class="small">${POINTS[g.id]} Tap a person, then a rank.</p>${namesToggle()}
     ${!all ? "<p>Loading.</p>" : g.links.map(l => { const a = all[l.id], r = rankOf(S(), l), open = openRanks.has(l.id);
-      return `<div class="person"><button class="name" data-a="who" data-id="${l.id}" aria-expanded="${open}"><b>${esc(label(l))}</b><small>${a && !hidden(l) ? `You're at rank ${r}` : hidden(l) ? esc(l.arcana) : "Not added yet"}</small></button>
-        ${!open ? "" : `<div class="more">${hidden(l) ? "<p>Turn on names in Settings to see this person.</p>" : !a ? missing() : `${Array.from({ length: g.maxRank }, (_, i) => i + 1).map(k => { const key = `${l.id}:${k}`, on = openRanks.has(key);
-          return `<div class="rank"><button data-a="who" data-id="${key}" aria-expanded="${on}">Rank ${k}</button>${!on ? "" : !a.ranks[k] ? missing() : `<ol>${a.ranks[k].map(x => `<li>${option(x)}</li>`).join("")}</ol>`}</div>`; }).join("")}
-          ${a.source ? button("open", "Where this came from", "quiet", { id: a.source }) : ""}`}</div>`}</div>`; }).join("")}</div>`;
+      return `<div class="person"><button class="name" data-a="who" data-id="${l.id}" aria-expanded="${open}"><b>${esc(label(l))}</b><small>${hidden(l) ? esc(l.arcana) : !a ? "Not added yet" : has ? `You're at rank ${r}` : esc(l.arcana)}</small></button>
+        ${!open ? "" : `<div class="more">${hidden(l) ? `<p>${UNHIDE}</p>` : !a ? missing() : answerList(l.id, a)}</div>`}</div>`; }).join("") + storyList(all)}</div>`;
 }
 function hangoutView(): string {
   const l = link(hangout!.id), r = rankOf(S(), l), to = r + 1, list = st.answers ? loaded[G().id]?.[l.id]?.ranks[to] : undefined, at = Math.min(hangout!.at, (list?.length ?? 1) - 1), hide = hidden(l);
-  const need = l.gates.filter(q => q.rank === to).map(q => q.stat ? `${q.stat} ${q.level}` : q.from ? `${nice(q.from)} or later` : `${label(link(q.link!))} at rank ${q.min}`);
+  const need = l.gates.filter(q => q.rank === to && !q.closed).map(q => q.slot ? `to go in the ${time(q.slot)}` : q.stat ? `${q.stat} ${q.level}` : q.from ? `${nice(q.from)} or later` : `${label(link(q.link!))} at rank ${q.min}`);
   return `<main class="hang"><div class="planhead"><div><h2>${esc(label(l))}</h2><p>Rank ${r} to ${to}</p></div>${button("leave", "Close")}</div>
     <div class="say">${!st.answers ? `${need.length ? `<p class="lead">You need ${esc(need.join(" and "))}.</p>` : `<p class="lead">Nothing special needed for this rank.</p>`}<p>Answers are hidden.</p>${button("answers", "Show answers", "big")}`
       : hide || !list ? (hide ? "<p>Turn on names in Settings to see this person.</p>" : missing())
@@ -248,17 +276,17 @@ function settings(): string {
   const s = S(), g = G();
   const pace = [[0, "Every hangout ranks up"], [6, "Best answers, matching Persona"], [3, "Good answers"], [2, "Mixed answers"], [1, "Every rank takes two hangouts"]] as [number, string][];
   return `<div class="narrow"><h1>${big("Settings")}</h1><section class="card"><h2>Today's date</h2>${datePicker(s)}</section><section class="card"><h2>Your stats</h2>${statList()}</section>
-    <section class="card"><h2>Your progress</h2><p class="small">${phone ? "Bring it over from your PC, or open a save again." : "Load a newer save, or take your plan to your phone."}</p><div class="act">${button("start", phone ? "Scan or load again" : "Load a newer save")}${phone ? "" : button("send", "Send to my phone")}</div></section>
-    <section class="card"><h2>Spoilers</h2>${toggle("names", st.names, "Show everyone's name, even people I haven't met")}${toggle("answers", st.answers, "Show answers")}</section>
+    <section class="card"><h2>Your progress</h2><p class="small">${phone ? "Bring it over from your PC, or open a save again." : "Load a newer save, or take your plan to your phone."}</p><div class="act">${button("start", phone ? "Scan or load again" : "Load a newer save")}${phone ? "" : button("send", "Send to my phone")}</div>
+      <h3>Just testing, or typed something wrong?</h3><p class="small">This clears your ${esc(g.title)} date, stats and ranks, so you can put in the real ones. You can undo it.</p>${button("reset", `Remove my ${g.title} data`)}</section>
+    <section class="card"><h2>Spoilers</h2>${namesToggle()}${toggle("answers", st.answers, "Show answers")}</section>
     <section class="card"><h2>What the plan assumes</h2><p class="small">These are estimates. Change them to match how you play.</p>
       <label>How hangouts go<select data-c="pace">${pace.map(([v, t]) => `<option value="${v}" ${v === s.pace ? "selected" : ""}>${t}</option>`).join("")}</select></label>
       <label>Study sessions to raise a stat once<input data-c="sessions" type="number" inputmode="numeric" min="1" max="20" value="${s.statSessions}"></label>
       <label>Free time lost to dungeons, in percent<input data-c="reserve" type="number" inputmode="numeric" min="0" max="60" value="${s.reserve}"></label>
       <h3>Days I can't use</h3>${s.blocked.map(b => `<div class="row"><span>${b.split("..").map(nice).join(" to ")}</span>${button("unblock", "Remove", "", { id: b })}</div>`).join("") || `<p class="small">None. Story days and exams are already left out.</p>`}
       ${button("block", `Block ${nice(s.date)}`)}</section>
-    <section class="card"><h2>This game</h2>${button("reset", `Start ${g.title} again`)}</section>
     <section class="card about"><h2>About</h2><p>Still Got Time is a free fan project. It is not connected to Atlus or Sega. It works offline, and nothing you enter leaves this device.</p>
-      <p>Dates and free time come from the Megami Tensei Wiki. Requirements and answers are checked against RPG Site, with Inverse and ClutchPoints. A plan is an estimate, not the game's own maths.</p><p>The looks are my own tribute to each game's menus, drawn from scratch, except the three game logos, which belong to Atlus and Sega. Fonts: Anton, Bowlby One, Barlow, Montserrat, Playfair Display SC and Spectral, under the SIL Open Font License.</p>
+      <p>Dates and free time come from the Megami Tensei Wiki. Requirements and answers are checked against RPG Site, with Inverse, ClutchPoints and HayateButler's Steam guide. A plan is an estimate, not the game's own maths.</p><p>The looks are my own tribute to each game's menus, drawn from scratch, except the four game logos, which belong to Atlus and Sega. Fonts: Anton, Bowlby One, Barlow, Montserrat, Playfair Display SC and Spectral, under the SIL Open Font License.</p>
       <p>Reading saves is built on Persona Save Lab by Luckyseer, and codes use qr by Paul Miller, both under the MIT licence.</p></section></div>`;
 }
 
@@ -271,7 +299,7 @@ function draw() {
   const g = G(), root = document.documentElement, all = daysLeft(g, g.start), where = `${g.id} ${hangout ? "hangout" : panel ? panel.at === "form" ? "setup" : panel.at : ready() ? tab : "start"}`, y = scrollY;
   root.dataset.game = g.id; root.style.setProperty("--gone", (1 - daysLeft(g, S().date) / all).toFixed(3));
   if (hangout && P) app.innerHTML = hangoutView();
-  else if (panel || !P) app.innerHTML = panel?.at === "scan" ? scanScreen() : gameTabs() + (panel?.at === "form" ? setupScreen() : panel?.at === "send" ? sendScreen() : startScreen());
+  else if (panel || !P) app.innerHTML = panel?.at === "scan" ? scanScreen() : gameTabs() + (panel?.at === "form" ? setupScreen() : panel?.at === "send" ? sendScreen() : panel?.at === "answers" ? `<main>${button("start", "Go back")}${answersView()}</main>` : startScreen());
   else {
     const nav = `<nav class="main" aria-label="Main">${TABS.map(([t, n]) => `<button data-a="tab" data-id="${t}" class="${t} ${t === tab ? "on" : ""}" ${t === tab ? `aria-current="page"` : ""}>${t === tab ? `<i class="pill"></i>` : ""}${n}</button>`).join("")}</nav>`;
     const main = tab === "answers" ? answersView() : tab === "settings" ? settings()
@@ -282,19 +310,19 @@ function draw() {
   const place = (w: string) => ORDER.indexOf(w.split(" ")[1]);
   motion.after(was, shown !== where, place(where) < place(shown) ? -1 : 1, covered);
   if (shown !== where && where.endsWith(" start")) void lookForSaves();
-  shown = where; syncBack(); void camera(); lookAhead(); void keepAwake(!!hangout); if (st.answers && ready()) void loadAnswers();
+  shown = where; syncBack(); void camera(); lookAhead(); void keepAwake(!!hangout); if (st.answers && (ready() || panel?.at === "answers")) void loadAnswers();
 }
 
 // ---------- the Back button
 
 /** How many screens deep we are. At 0, Back leaves the app. */
-const depth = () => { const has = +!!st.saves[st.cur]; return +(!!has && tab !== "today") + +!!hangout + (!panel ? 0 : panel.at === "form" || panel.at === "scan" ? has + 1 : has); };
+const depth = () => { const has = +!!st.saves[st.cur]; return +(!!has && tab !== "today") + +!!hangout + (!panel ? 0 : panel.at === "form" || panel.at === "scan" || panel.at === "answers" ? has + 1 : has); };
 let deep = +window.history.state || 0, goingBack = false;
 /** The browser's own history holds one entry per screen, because that is what Android's Back button follows. */
 function syncBack() { const d = depth(); if (goingBack) return; while (deep < d) window.history.pushState(++deep, ""); if (deep > d) { window.history.go(d - deep); deep = d; } }
 addEventListener("popstate", e => {
   flush(); deep = +e.state || 0; goingBack = true;
-  while (depth() > deep) if (hangout) actions.leave("", 0); else if (panel) actions[panel.at === "form" || panel.at === "scan" ? "start" : "closepanel"]("", 0); else actions.tab("today", 0);
+  while (depth() > deep) if (hangout) actions.leave("", 0); else if (panel) actions[panel.at === "form" || panel.at === "scan" || panel.at === "answers" ? "start" : "closepanel"]("", 0); else actions.tab("today", 0);
   goingBack = false; syncBack();
 });
 
@@ -357,12 +385,13 @@ function openOutside(url: string) { if (!/^https:\/\//.test(url)) return; if (ta
 const bankVisit = (s: Save, id: string) => { (s.last ??= {})[id] = s.date; };
 
 const actions: Record<string, (id: string, n: number) => void> = {
-  game: id => { if (+id === st.cur) return; st.cur = +id; tab = "today"; hangout = null; panel = null; notice = ""; history = []; selected = month = ""; openRanks.clear(); replan(); store(); draw(); },
+  game: id => { if (+id === st.cur) return; const reading = panel?.at === "answers"; st.cur = +id; tab = reading ? "answers" : "today"; hangout = null; panel = reading && !st.saves[+id] ? { at: "answers" } : null; notice = ""; history = []; selected = month = ""; openRanks.clear(); replan(); store(); draw(); },
   finish: () => { const s = S(); history = st.saves[st.cur] ? [...history, JSON.stringify(st)] : []; st.saves[st.cur] = s; st.cleared[st.cur] = drafts[st.cur] = null; panel = null; tab = "today"; month = ""; replan(); store(); draw(); },
   start: () => { panel = { at: "start" }; notice = ""; replan(); draw(); }, closepanel: () => { panel = null; notice = ""; drafts[st.cur] = null; replan(); draw(); },
+  justanswers: () => { panel = { at: "answers" }; st.answers = true; notice = ""; store(); draw(); },
   type: () => { const o = st.saves[st.cur]; drafts[st.cur] = o ? fresh(st.cur, structuredClone({ date: o.date, slot: o.slot, stats: o.stats, ranks: o.ranks })) : drafts[st.cur] ?? blank(G()); panel = { at: "form", from: "type" }; notice = ""; replan(); draw(); },
   slotpick: id => { const f = slots[G().id]?.rows[+id]?.found; if (f) useFound(f); }, send: () => { if (due) replan(); panel = { at: "send" }; draw(); }, scan: () => { panel = { at: "scan" }; notice = ""; draw(); },
-  reset: () => { panel = null; st.cleared[st.cur] = st.saves[st.cur]; st.saves[st.cur] = drafts[st.cur] = null; history = []; replan(); store(); draw(); },
+  reset: () => { panel = null; tab = "today"; st.cleared[st.cur] = st.saves[st.cur]; st.saves[st.cur] = drafts[st.cur] = null; history = []; replan(); store(); draw(); },
   unreset: () => { panel = null; st.saves[st.cur] = st.cleared[st.cur]; st.cleared[st.cur] = drafts[st.cur] = null; replan(); store(); draw(); },
   tab: id => { tab = id as Tab; draw(); },
   slot: id => change(s => { s.slot = id as Save["slot"]; }),

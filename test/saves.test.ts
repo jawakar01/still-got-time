@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { build } from "esbuild";
 import encodeQR from "qr"; import { decodeQR } from "qr/decode.js";
 import { crc32 } from "../vendor/persona-save-lab/p5r/container.js";
-import { p5r, p3r, type P5, type P3 } from "./madeup.ts";
+import { p5r, p3r, p4g, type P5, type P3, type P4 } from "./madeup.ts";
 
 const load = async <T,>(entry: string) => await import("data:text/javascript;charset=utf-8," + encodeURIComponent((await build({ stdin: { contents: `export * from "./src/saves.ts"; export * from "./src/share.ts"; export * from "./src/state.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, write: false, format: "esm", charset: "utf8" })).outputFiles[0].text)) as T;
 const app = await load<typeof import("../src/saves.ts") & typeof import("../src/share.ts") & typeof import("../src/state.ts")>("all");
@@ -21,6 +21,14 @@ test("Persona 3 Reload: both file layouts give the same answer", async () => {
   const want = { game: "p3r", date: "2009-09-11", slot: "day", unsure: false, level: 38, hours: 41, stats: { Academics: 4, Charm: 1, Courage: 6 }, ranks: { kenji: 10, maiko: 4, yukari: 2, fuuka: 1 } };
   for (const updated of [true, false]) assert.deepEqual(await app.readSave(p3r({ ...three, updated })), want);
   assert.equal((await app.readSave(p3r({ ...three, month: 1, day: 8, time: "Night" }))).date, "2010-01-08");
+});
+const four: P4 = { day: 81, phase: 5, level: 27, stats: [40, 29, 130, 0, 53], people: [[1, 4], [7, 5], [17, 4], [6, 6], [31, 5], [20, 3]] };
+test("Persona 4 Golden: both sizes give the same answer, and the date is always checked by the person", async () => {
+  for (const size of [216381, 217937]) assert.deepEqual(await app.readSave(p4g({ ...four, size })), { game: "p4g", date: "2011-06-21", slot: "night", unsure: true, level: 27,
+    stats: { Courage: 3, Knowledge: 1, Diligence: 5, Understanding: 1, Expression: 4 }, ranks: { yosuke: 5, strength: 4, yukiko: 6, adachi: 5 } });
+  assert.equal((await app.readSave(p4g({ ...four, day: 300 }))).date, "2012-01-26");
+  for (const bad of [{ day: 900 }, { phase: 9 }, { level: 0 }, { people: [[7, 40]] }, { people: [[99, 1]] }] as Partial<P4>[]) await assert.rejects(app.readSave(p4g({ ...four, ...bad })), says(/couldn't read this save/));
+  await assert.rejects(app.readSave(p4g({ ...four, size: 200000 })), says(/doesn't look like/));
 });
 test("a time of day we don't know is flagged, not guessed silently", async () => {
   assert.equal((await app.readSave(p5r({ ...five, time: 1 }))).unsure, true);

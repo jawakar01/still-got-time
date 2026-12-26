@@ -1,6 +1,6 @@
 # Still Got Time
 
-Tells you if you can still max everyone in Persona 5 Royal, Persona 3 Reload or Metaphor: ReFantazio, and what to do with your next free slot.
+Tells you if you can still max everyone in Persona 5 Royal, Persona 4 Golden, Persona 3 Reload or Metaphor: ReFantazio, and what to do with your next free slot.
 
 Unofficial fan project, not connected to Atlus or Sega.
 
@@ -9,7 +9,10 @@ Unofficial fan project, not connected to Atlus or Sega.
 ## What it does
 
 - **Plans the rest of your game.** You see who you can still max, what to do right now and why, and when each person gets finished.
-- **Reads your save.** On Windows it finds your Steam saves for Persona 5 Royal and Persona 3 Reload. On Android you pick the file yourself. For Metaphor, or on a console, you type in where you are. It only reads saves and never changes them.
+- **Reads your save.** On Windows it finds your Steam saves for Persona 5 Royal, Persona 4 Golden and Persona 3 Reload. On Android you pick the file yourself. For Metaphor, or on a console, you type in where you are. It only reads saves and never changes them.
+- **Tells you what to say.** Every person in all four games has answers for each rank, and you can read them without a save or a date.
+- **Tells you what happens by itself.** Some bonds rank up with the story. You see which ones, and on which day.
+- **Starts over when you want.** "Remove my data" on the Today screen clears one game, and you can undo it.
 - **Moves to your phone.** The PC shows a QR code and the phone scans it. The code holds the game, date, time of day, stats and ranks, and nothing else.
 - **Hides spoilers.** Late-game names and the best answers stay hidden until you ask for them.
 - **Works offline.** Nothing you enter leaves your device, unless you show someone the code.
@@ -17,7 +20,9 @@ Unofficial fan project, not connected to Atlus or Sega.
 ## Not finished
 
 - Reading saves has only been tested with made-up files, not real ones. Check the values it shows before you use the plan.
-- Persona 5 Royal has answers for 4 of its 19 people so far. Persona 3 Reload has all 19, and Metaphor has 11 of 12. A few ranks are still missing.
+- Persona 4 Golden saves have the least behind them. The app always asks you to check the date it read, and it only looks in the normal Steam folder.
+- In Persona 4 Golden, only one of Dojima and Nanako is home each evening, and no guide lists every night. The plan can name the wrong one.
+- A few answers come from a single guide. They are listed in [docs/data-to-check.md](docs/data-to-check.md).
 - The Persona 5 Royal plan stops on 22 December, so the third semester isn't covered.
 - Editing saves is not built.
 
@@ -32,8 +37,9 @@ It starts from the date, your stats and your ranks. It walks through every free 
 ## Credits
 
 - Dates and free time: [Megami Tensei Wiki](https://megamitensei.fandom.com)
-- Requirements and answers, in our own words: [RPG Site](https://www.rpgsite.net), [Inverse](https://inverse.com), [ClutchPoints](https://clutchpoints.com)
-- Reading saves: [Persona Save Lab](https://github.com/Luckyseer/p3r-save-editor) by Luckyseer, MIT licence, in `vendor/`
+- Requirements and answers, in our own words: [RPG Site](https://www.rpgsite.net), [Inverse](https://inverse.com), [ClutchPoints](https://clutchpoints.com), and for Persona 4 Golden the [Complete Social Link Schedule](https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735) by HayateButler
+- Persona 4 Golden's days are tested against the full walkthroughs on [SteamAH](https://steamah.com/persona-4-golden-100-walkthrough-day-by-day/) and [GameWith](https://gamewith.jp/persona4/540849)
+- Reading saves: [Persona Save Lab](https://github.com/Luckyseer/p3r-save-editor) by Luckyseer, MIT licence, in `vendor/`. Where things are in Persona 4 Golden saves: [P4G Save Tool](https://github.com/fendevel/P4G-Save-Tool) and [p4g-32bit-to-switch](https://github.com/nnesu/p4g-32bit-to-switch), both MIT
 - QR codes: [qr](https://github.com/paulmillr/qr) by Paul Miller, MIT licence
 - Game logos: trademarks of Atlus and Sega, copies from Wikimedia Commons, in `assets/logos/`. The MIT licence below doesn't cover them.
 - Fonts: Anton, Bowlby One, Barlow, Montserrat, Playfair Display SC and Spectral, SIL Open Font License

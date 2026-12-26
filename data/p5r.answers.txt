@@ -3,6 +3,7 @@
 ; "+3" is the points, assuming you carry a matching Persona. "?" means nobody has confirmed it yet.
 # ryuji
 source: https://www.rpgsite.net/feature/5471-persona-5-royal-ryuji-confidant-guide-chariot-choices-unlocks
+R1: any
 R2: +3 trust him | +2 ask if he wants to go back | +2 (phone) tell him he's still fast
 R3: +2 suggest not fighting | +3 tell him to calm down | +2 (phone) agree he's got a temper
 R4: +3 ask if he's worried | +3 say you get how he feels
@@ -26,6 +27,7 @@ R9: +3 praise his courage | any | any | any | +2 say you see a sparkle
 R10: any | +3 call it courageous | any | any
 # maruki
 source: https://www.rpgsite.net/feature/9598-persona-5-royal-maruki-councillor-confidant-choices-unlock-guide
+R1: any
 R2: +2 admit you're nervous | +3 agree it sounds right | +2 accept, it's fine
 R3: +2 credit him for the progress | +2 say you remember the research | +2 say pain can be necessary | +2 ask if it helped | +2 praise his earlier work
 R4: +3 agree it's surprisingly sharp | +3 ask if that's his research | +2 call the plan excellent | +3 say it sounds fun | +2 say you're doing fine
@@ -34,6 +36,7 @@ R6: +2 ? offer him more | +3 agree to help him | +2 ? suggest giving up on it | 
 R7: +3 praise his dedication | +3 admit you don't know | bring up a change of heart | +3 call the idea far-fetched
 R8: +3 ask him to explain | +3 react with excitement | +3 thank him for the meal | +3 say you have a deal | +3 congratulate him on the paper | +2 agree to celebrate | +2 call him trustworthy
 R9: +3 say you feel a bit down
+R10: any
 # kawakami
 source: https://www.rpgsite.net/feature/5473-persona-5-confidant-guide-death-tae-takemi
 R1: +3 agree to keep it quiet
@@ -45,4 +48,181 @@ R6: +2 tell her to rest | +3 ask if she's OK, or send her home | +2 (phone) ask 
 R7: +3 tell her not to pay them | +3 urge her to think it over
 R8: +3 ask if that's what she really wants | +3 back whatever she's decided | +3 any | +3 any | +2 (phone) say you're welcome
 R9: +3 dismiss it as silly | +3 any | friends: +2 say not really. Romance: +2 say you want to keep seeing her | friends: +2 acknowledge it. Romance: say you meant it | friends: you're master and maid. Romance: you're a man and a woman
+R10: any
+# takemi
+source: https://www.rpgsite.net/feature/9384-persona-5-royal-takemi-confidant-guide-death-choices-romance-gifts
+R1: +3 ask her to be gentle
+R2: +2 blame a weak heart | +2 agree with her | +2 (phone) say you feel fine, or joke about powers
+R3: +2 say it's fine, or that you need what she sells | +2 (phone) promise you've kept quiet
+R4: +2 say the doctor will sort it out | +3 point out that she looks pleased | +2 (phone) promise to think about what you did
+R5: +3 say you're relieved | +2 (phone) ask about the girl
+R6: +3 say it fits her | +2 (phone) say you'd do anything for her
+R7: +2 defend her, complain, or ask for quiet | +2 let her rest, or offer to help | +3 say everyone has moments like that
+R8: +2 say you're on her side | +3 tell her to start working, or that there's still time | +3 say you do it for her, or for the girl | +2 (phone) cheer her on, or offer more help
+R9: +3 admit it was hard | friends: say it was about school. Romance: say you came to see her | if you said that, romance: +2 say you love her | if you said that too, romance: +3 say you mean it | +2 (phone) friends: say you're glad you both finished it. Romance: say she did the same to you
+R10: any
+# ann
+source: https://www.rpgsite.net/feature/9381-persona-5-royal-ann-confidant-guide-lovers-choices-romance-gifts
+R1: any
+R2: +3 ask if she's better, or call her friend strong | +3 say she may have a point | +3 say you had to step in | +3 offer to help, or to look together | +2 (phone) any
+R3: +2 tell her you like her | +3 ask if it ever happened to her | +2 say being free sounds good | +2 (phone) say it's possible
+R4: +3 say you feel that too | +3 laugh at it | +3 ask to hear it | +3 back her plan | +3 wish her luck, a bit drily | +2 (phone) say you train daily, or that the cat is heavy
+R5: +2 tell her to drop it | +2 say the other girl is impressive | +2 praise how elegant it was
+R6: +3 say that seems right | +3 suggest comfort, or showing how strong she is | +2 (phone) notice how keen she is, or root for her
+R7: +2 say the girl looks up to her | +2 spur her on | +2 (phone) say she can do it
+R8: +3 admire her nerve | +3 any | +3 say you're glad, or that her friend must know | +2 (phone) say she should ask her friend, or that she's right
+R9: +3 tell her to keep at it, or that you believe in her | friends: say she has the group. Romance: say she has you | +3 (phone) romance only: say you're hers
+R10: any
+# sojiro
+source: https://www.rpgsite.net/feature/5478-persona-5-royal-sojiro-confidant-guide-hierophant-choices-unlock-list
+R1: +3 say you understand
+R2: +2 guess that it's about coffee | +2 call the visitor shady | +2 say you want to be popular too | +2 (phone) say you understand
+R3: +2 pick the middle grind | +2 ask if something is wrong | +2 (phone) say you're ready, or thank him
+R4: +3 ask to hear more | +3 ring him | +2 (phone) say you understand
+R5: +3 say you can't get enough of it | +3 agree she was unusual | +2 say it was worth it | +2 (phone) say her diet needs variety
+R6: +2 say people live how they like | +3 tell the man to shut up | +2 say helping her was right | +2 (phone) offer to help
+R7: +2 say he may be right | +2 (phone) ask if he feels like a father
+R8: +3 suggest a curry dish | +3 ? say you were looking after his girl
+R9: +3 say living there is great | +3 praise his daughter, or congratulate him | +2 (phone) any
+R10: any
+# iwai
+source: https://www.rpgsite.net/feature/9383-persona-5-royal-iwai-confidant-guide-hanged-man-choices-unlock-list
+R1: +3 ask what you'll do first
+R2: ring him | +2 ask about his cold, or what comes next
+R3: +3 say you'd guessed he was a crook | +3 remind him of your deal
+R4: +3 ask to be paid | +2 (phone) agree with him
+R5: +3 call the man pathetic | +3 say you stay for the weapons | +2 (phone) agree with him
+R6: +3 say it was about girls, or keep it secret | +3 tell the boy to pay up | +2 (phone) say you're close in age, or that you just listened
+R7: +3 agree completely | +3 call the man smart | +2 (phone) say you're ready for it
+R8: +3 say it was all for him | +2 agree, or offer to help | +2 say you can't tell | +3 say you'll think about it, or name a price | +2 (phone) say you understand
+R9: +3 ask if the man survived | +3 tell him to be honest, or to trust the boy | +3 call the boy cool, or strong willed | +2 (phone) say they're alike, or that family isn't about blood
+R10: any
+# yoshida
+source: https://www.rpgsite.net/feature/5476-persona-5-royal-yoshida-confidant-guide-sun-link-choices-unlock
+R1: +3 offer to take notes
+R2: +2 say you want to speak better | +2 say one with firm beliefs, or that you're not sure | +2 say it helped | +2 (phone) any
+R3: +2 say what he stands for, or how he speaks | +2 (phone) ask if you'll ever get there
+R4: +2 say you couldn't hold back | +2 (phone) promise to, or say roots matter
+R5: +3 say to ignore the press
+R6: +3 say you don't mind either way | +3 say you'd turn it down | +2 (phone) promise to remember, or say he's convincing
+R7: +2 tell him to refuse
+R8: +2 say it's a hard choice | +3 tell him to hold on to what he believes | +2 (phone) promise to remember, or say it's harder than it looks
+R9: +3 wish him well | +2 say his heart has changed
+R10: any
+# kasumi
+source: https://www.rpgsite.net/feature/9599-persona-5-royal-kasumi-confidant-guide-faith-choices-romance-gifts
+R1: any
+R2: +2 say this is only the start, or that you've had enough | +2 leave it for another day | +2 (phone) say you're impressed
+R3: +3 guess that it's lunch boxes | +2 say you're moved, or that it looks tasty | +3 ask if she'll eat it all herself | +2 say it's unusual | +3 tell her to try again, or keep going
+R4: +2 ask if she's shopping | +3 say it's quite modern | +2 stay with her | +2 approve of her pick | +2 say everybody feels that | +2 (phone) say that's good news
+R5: +2 admit you're surprised | +3 let her go while you look on | +3 say you saw it, or congratulate her | +3 say it matters | +3 (phone) pick swimming or gymnastics
+R6: any | +2 (phone) say to accept it, or that it doesn't matter
+R7: +2 ask if she's alright | +3 disagree with that | +3 say yes, or tease that it's a confession | +2 (phone) say you enjoy a challenge
+R8: +3 go over to her | +3 say you're with her | +3 say you've fallen for her | +3 call it progress | +2 (phone) say second-hand, or on the internet
+R9: +3 say it's fine, or joke about holiday hours | +3 any yes | +3 say you remember | +3 any | +3 tell her to say it | friends: say you want to stay friends. Romance: say you love her too | +3 friends: say you look forward to it, or that she can count on you. Romance: tell her to relax, then call her cute | (phone) friends: +2 say you're happy to hear it. Romance: +3 say she'll have to get used to it
+R10: +3 friends: any. Romance: ask if it's a loved one | +3 friends: say you're ready. Romance: any
+# akechi
+source: https://www.rpgsite.net/feature/9601-persona-5-royal-akechi-confidant-guide-justice-choices-unlocks
+R2: +2 say he never seems free | +2 aim with care, or hit it hard | +3 say you notice a lot | +2 (phone) ask if you'd be rivals
+R3: +3 say you should have known | +2 (phone) say it was fun
+R4: +3 say you love this place | +3 ask what he'd suggest | +2 agree it's nice | +3 say you cook a lot, or only microwave | +2 (phone) say you sort of understand
+R5: +2 ask if he's used guns before | +3 ask if he dreamed of being a hero | +2 (phone) any
+R6: +3 notice how long it's been | +2 say he's had it hard | +3 say it's nothing, or that you'll stay as long as he does | +3 say you feel it too | +2 say you get along, or that you're alike | +3 agree with him | +2 (phone) half apologise
+R7: +3 say that's the fun part | +3 say you refused to lose | call him your rival (this matters for a later scene) | (phone) remind him you're rivals
+R8: +3 say you'd have won for sure | +2 say he really can't stand losing | accept (this matters for a later scene)
+# yusuke
+source: https://www.rpgsite.net/feature/9380-persona-5-yusuke-confidant-guide-emperor-choices-unlocks
+R1: +3 warn him you'll want plenty
+R2: +2 say it's fresh, or mysterious | +3 say you look forward to it, or hope so too | +2 (phone) say he does plenty already
+R3: +2 tell him to shrug it off | +3 say he's not himself | +2 ask how, or cheer him on | +2 (phone) cheer him on
+R4: +2 ask why you're on the water, or say you'd bring a date | +3 say there are many kinds of love | +2 (phone) tell him not to lose heart
+R5: +3 ask if you should undress | +3 say he surely will, or that he won't | +2 (phone) say it isn't hopeless
+R6: +2 say it brings back memories | +3 guess it was pity, or say you can't know | +2 (phone) say the man had dignity
+R7: +2 ask him to explain | +3 say the answer is inside him | +2 (phone) calm him down, or defend liking sushi
+R8: +2 suggest Ann | +3 tell him he's grown
+R9: +3 say love for her child, or the sadness of parting | +3 say he's a changed man
+R10: any
+# chihaya
+source: https://www.rpgsite.net/feature/5472-persona-5-royal-chihaya-confidant-guide-fortune-choices-romance-gifts
+R1: +3 promise to turn up
+R2: suggest cheering the woman on | say fate can be overturned | +2 tell her to be open to change | +2 (phone) say yes, you are
+R3: tell him to do what his heart says | warn that somebody could steal her
+R4: +3 say to believe in yourself | +2 (phone) say you barely did anything
+R5: +3 praise how hard she works
+R6: +3 say she's simply herself to you | +2 (phone) tell her to be true to herself
+R7: +3 disagree with her | +2 (phone) ask if she'll be alright, or tell her to take care
+R8: first part: any | +3 say you've heard | +3 any | +3 say yes, very much | +2 (phone) say she did it herself
+R9: +3 say fate isn't fixed | friends: say you enjoy the readings. Romance: say you come to be with her | +2 (phone) friends: say you intend to. Romance: say you wanted to hear her too
+R10: any
+# ohya
+source: https://www.rpgsite.net/feature/9387-persona-5-royal-ohya-confidant-guide-devil-choices-romance-gifts
+R1: any
+R2: +2 say Mishima may have some | +2 say you're here for her story
+R3: +2 tell her not to assume | +2 ask if the woman was framed
+R4: +2 play along, or ask her to keep it secret | +2 (phone) promise your help, or mention the deal
+R5: +3 say it can't be forgiven | +2 (phone) say you're fine with it
+R6: +2 say her boss has it in for her | +2 tell her to keep faith in her friend | +2 encourage her, or praise her work | +2 (phone) promise more leads
+R7: +3 suggest a different plan, or tell her to ignore him | +3 say she's lovely already | +2 (phone) encourage her
+R8: +2 notice how tired she is | +3 any | +2 (phone) wish her luck, or tell her to take care
+R9: +2 ask if she's quitting | +3 refuse to leave, or offer help | friends: say it was only an act. Romance: say you meant it | friends: say you were joking. Romance: say you love her | +2 (phone) romance only: say you missed her voice, or beg her not to leave you
+R10: any
+# makoto
+source: https://www.rpgsite.net/feature/9378-persona-5-royal-makoto-confidant-guide-priestess-choices-romance-gifts
+R1: +3 any
+R2: +2 tease that she knows a lot | +3 say that was risky | +3 (phone) agree completely
+R3: +2 say they've got it wrong | +3 say she's able to change | +3 (phone) say the two of them click
+R4: +2 say that isn't like her | +3 ask why she uses it | +3 say it's a great dream
+R5: +3 say the boyfriend is fishy | +3 say you can handle it | +3 (phone) suggest talking to her friend
+R6: +3 say there are many kinds of love | +2 (phone) tell her to say she's busy with you
+R7: +3 say that's awful, or that he was a good man | +3 admire him, or say he was happy | +2 ask if she knows yet, or say she has time | +2 joke along, or ask her to say no | +3 (phone) say you always wanted the part
+R8: +2 say it's just a line he uses | +3 say of course
+R9: +3 any | +2 say it's time to go | +2 say she did right | +3 say you come here a lot, or that lots of people do | friends: +3 say she'll meet somebody. Romance: offer to study it with her | romance: +3 say yes | +2 (phone) friends: say it was nothing. Romance: say you'd do anything for her
+R10: any
+# hifumi
+source: https://www.rpgsite.net/feature/9388-persona-5-royal-hifumi-confidant-guide-star-choices-romance-unlock-gifts
+R1: +3 say it's your lucky day
+R2: +2 say you're interested | +2 guess that she'd rather not
+R3: +2 say the title suits her | +2 ask if it's been hard | +2 (phone) say you're ready for it
+R4: +2 say it didn't bother you, or blame the food | +2 say you like them | +2 (phone) say yes, or ask where to go
+R5: +2 say her mother is frightening | +2 tell her to quit doing it | +2 (phone) say she has plenty on her plate
+R6: +2 ask if it bothers her | +2 say to do what she loves, or ask if she still enjoys it | +2 (phone) say she's imagining it
+R7: +3 say luck may decide it | +3 say you have faith in her
+R8: +2 say it will fail | +3 say you're happy her mother changed
+R9: +2 tell her to go all out | +3 say it was worthy of a queen | friends: say you want to get stronger. Romance: say you want to be beside her | friends: say you'll always be friends. Romance: ask her to go out with you | +2 (phone) any
+R10: any
+# futaba
+source: https://www.rpgsite.net/feature/9382-persona-5-royal-futaba-confidant-guide-hermit-choices-romance-gifts
+R1: any
+R2: +2 say you like the idea | +3 say yes, as a team | +2 (phone) say he'd be happy
+R3: +3 say you were about to look for her | +3 say it's nice to see her | +2 (phone) say you'll both try hard
+R4: +3 say you'll do it side by side | +3 say it's cute | +3 (phone) say she can always ask you
+R5: +3 agree with her | +3 say he's the hero of the story | +3 (phone) praise her
+R6: +3 say it must have hurt | +2 say she couldn't have known | +2 (phone) ask if she's going to run again
+R7: +2 call the parents awful, or say it must end | +3 say you'll do it for her, or that you'll show them
+R8: +3 say it's amazing, or that you're happy for her | +3 say she worked hard as well | +2 (phone) congratulate her, or offer more pats
+R9: +3 say how much she's grown | +3 ask if she's alright | +2 say it's up to her, or refuse | friends: say you're on the same team. Romance: say you love her | (phone) friends: +2 say you're true friends. Romance: any
+R10: any
+# shinya
+source: https://clutchpoints.com/gaming/shinya-oda-confidant-guide
+R1: any | any | +2 tell him to ring when he wants to play
+R2: +3 say you're not the same | +2 say the staff are rude | +2 ask if he looks up to them | +3 say you do too, or offer to pass it on | +2 (phone) promise to practise, or ask if you'll beat him then
+R3: any | +2 encourage him | +2 (phone) say yes
+R4: +2 shout along with him | +2 tell him to win it back
+R5: +3 say it was odd, or that it was rigged | +2 say he can do it | +3 say he needs a different plan | +2 (phone) root for him, or ask if he can win
+R6: any | any | +3 say you have faith in him | +3 say you don't | +2 (phone) promise you won't
+R7: any
+R8: +2 disagree, or ask if he really thinks so | +3 say you trust them | any | +3 say you'll save her, or that he's brave
+R9: +3 say that's great news | +3 say it makes sense, or that he's grown up | +2 say the cheater only cares about winning | +2 (phone) any
+R10: +3 thank him for teaching you | +3 say he has new friends | any
+# haru
+source: https://www.rpgsite.net/feature/9379-persona-5-royal-haru-confidant-guide-empress-choices-romance-gifts
+R1: +3 any
+R2: +3 ask about a cafe, or if she's a coffee fan | +3 say the man is fishy | +3 say it's complicated | +3 (phone) any
+R3: +3 promise it'll be fine, or that nobody will know | +2 say you'd rather not go | +3 say not so far, or far too often | +3 (phone) say that was clever
+R4: +3 say it must taste great | +3 refuse to let her pay, or raise your cup | +3 any | +3 suggest asking the man | +3 say you can't tell | +3 (phone) suggest coffee another day
+R5: +3 say one of them is honest | +3 say there's some other way | +3 disagree with her | +3 (phone) tell her to pinch herself
+R6: +3 say it's interesting, or ask for some | +3 say you didn't know | +3 say that'd be terrible, or joke about black coffee | +3 tell her to stay strong | +3 (phone) say she can always call
+R7: +3 ask what she'd like | +3 any | +3 any | +3 (phone) say you're always behind her
+R8: +3 guess the earth it grew in | +3 say it'll show him who she is, or that he'll love it | +3 cheer her on, or say she's amazing | +3 (phone) ask for some too
+R9: +3 say she'll do great, or to go all out | +3 say she's welcome, or that she was amazing | friends: say he saw two good friends. Romance: say you like her as well | +3 (phone) friends: say she sounds happy. Romance: say you miss her
 R10: any

@@ -1,5 +1,9 @@
 export type Slot = "day" | "night";
-export interface Gate { rank: number; stat?: string; level?: number; from?: string; link?: string; min?: number }
+export interface Gate { rank: number; stat?: string; level?: number; from?: string; link?: string; min?: number;
+  /** This rank only happens in one half of the day. */
+  slot?: Slot;
+  /** Days when this rank can't happen, though the person is around. */
+  closed?: string[] }
 export interface Link {
   id: string; name: string; arcana: string; start: string; days: string; slot: Slot | "any";
   gates: Gate[]; target?: number; deadline?: string; freeFirst?: boolean; spoiler?: boolean; check?: string; note?: string;
@@ -15,10 +19,12 @@ export interface Link {
   /** Days between visits, when it is more than one. */
   gap?: number;
 }
+/** A bond that needs no free time. Each rank has a date, or words for the moment it happens. */
+export interface Auto { id: string; name: string; arcana: string; spoiler?: boolean; ranks: Record<string, string>; note?: string }
 export interface Game {
   id: string; title: string; bond: string; maxRank: number; weekdays: boolean; start: string; end: string;
   statMax: number; stats: string[]; statSessions: number; reserve: number; perfectPace: number;
-  blocked: string[]; guide: string; auto: string[]; links: Link[];
+  blocked: string[]; guide: string; auto: Auto[]; links: Link[];
   calendar?: string; monthDays?: number;
   /** Set when dungeons only ever use one half of the day. */
   dungeonSlot?: Slot;
@@ -160,7 +166,7 @@ export function plan(g: Game, save: Save): Plan {
               statSlack[q.stat] = Math.min(statSlack[q.stat], slack[i] + upTo[q.rank - 1] - upTo[rank[i]] - need);
             }
           }
-          if (q.from && now && d < q.from) ok = false;
+          if (now && ((q.from && d < q.from) || (q.slot && s !== q.slot) || inRanges(d, s, q.closed))) ok = false;
           if (q.link) { const j = index.get(q.link)!; if (rank[j] < q.min!) { if (now) ok = false; if (matters) eff[j] = Math.min(eff[j], slack[i] - (q.min! - rank[j])); } }
         }
         if (ok && open[i][k] && day >= last[i] + gap[i]) ready[i] = 1;

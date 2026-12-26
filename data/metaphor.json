@@ -12,7 +12,10 @@
   "statSessions": 3,
   "reserve": 25,
   "guide": "https://www.rpgsite.net/guide/16410-metaphor-refantazio-follower-guide-all-the-highest-bonus-mag-dialogue-options-and-full-ability-lists",
-  "auto": ["Gallica (story)","More (his writing tasks)"],
+  "auto": [
+    {"id":"gallica","name":"Gallica","arcana":"Mage","ranks":{"1":"2024-06-06","2":"2024-06-11","3":"2024-07-05","4":"2024-07-23","5":"2024-08-13","6":"2024-08-19","7":"2024-09-23","8":"2024-09-24"}},
+    {"id":"more","name":"More","arcana":"Seeker","ranks":{"1":"2024-06-05"},"note":"After that it goes up when you hand in the writing he asks for."}
+  ],
   "blocked": [],
   "calendar": "https://megamitensei.fandom.com/wiki/Calendar/Metaphor:_ReFantazio",
   "monthDays": 30,

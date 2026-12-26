@@ -22,6 +22,21 @@ Main sources: Megami Tensei Wiki calendars and character pages (W), RPG Site gui
 - Akinari starts 23 August or 6 September.
 - Points are missing for every link except Kenji. Answers other than Kenji's come from Inverse and need a second source.
 
+## Persona 4 Golden
+Extra sources: HayateButler's Steam guide (H), and two full day-by-day walkthroughs, SteamAH and GameWith. A test checks that everyone is around on every day those two walkthroughs see them.
+- Dojima and Nanako: only one of them is home each evening. No source lists every night. The nights the walkthroughs use are fixed in the data, and the rest are left open for both.
+- Dojima's Expression: level 3 for rank 4 or 5, level 4 for rank 5 or 6. The earlier ones are used.
+- Nanako's last evening before the break: 31 October (R) or 3 November (W). 31 October is used.
+- Yosuke on Fridays: R and W say yes, H says only three of them.
+- Yumi and Ayane: Monday, Tuesday and Thursday (H), or Friday instead of Thursday and not in the rain (R). Both walkthroughs see them on Thursdays.
+- Naoto: H says rain is fine, R says no and adds Sunday. Both walkthroughs see them on a day marked cloudy, then rainy.
+- Kou, Daisuke and Ai in the summer holidays: no source says, so they are not planned then.
+- Eri's job opens on 23 April or 2 May.
+- Adachi's last day: 1 November (R, H) or 3 November (W).
+- Weather written as two halves, like rainy then cloudy: the second half is used after school. All walkthrough visits fit that.
+- Most of the team, and Marie, can't be seen while the team is looking for clues. Those days depend on the player, so they are only a note.
+- Jobs that have to be worked twice before meeting Eri and Sayoko are notes. The planner does not schedule them.
+
 ## Metaphor: ReFantazio
 - The W calendar page is marked incomplete.
 - Hulkenberg: Wisdom 4 for rank 6 or rank 7.
@@ -31,8 +46,11 @@ Main sources: Megami Tensei Wiki calendars and character pages (W), RPG Site gui
 ## Estimates, not facts
 These can be changed in Settings.
 - Extra hangouts per rank: one every 6 ranks with the best answers and a matching Persona. The games use hidden points.
-- Study sessions to raise a stat once: 3 for Persona 5 Royal and Metaphor, 6 for Persona 3 Reload.
-- Free time lost to dungeons: 12% for Persona 5 Royal, 10% of evenings for Persona 3 Reload, 25% for Metaphor.
+- Study sessions to raise a stat once: 3 for Persona 5 Royal and Metaphor, 6 for Persona 3 Reload and Persona 4 Golden.
+- Free time lost to dungeons: 12% for Persona 5 Royal, 10% of evenings for Persona 3 Reload, 10% of days for Persona 4 Golden, 25% for Metaphor.
 
-## Answers missing completely
-Every Persona 5 Royal confidant except Ryuji, Mishima, Maruki and Kawakami, plus Neuras in Metaphor.
+## Answers and story ranks with one source, or sources that disagree
+- Persona 5 Royal: Kasumi's and Ohya's answers, and the days Sae ranks up, come only from R. The second question at Sojiro rank 8 is not confirmed.
+- Igor rank 6: third Palace (three sources) or fourth (R). Morgana rank 10: 23 December (W and two others) or 23 November (R). The first of each is used.
+- Persona 3 Reload: SEES rank 6 on 2 November, or 1 November on one site. The days for Pharos come from ClutchPoints and W.
+- Persona 4 Golden: Hisano's, Fox's and Marie's answers come mostly from R.

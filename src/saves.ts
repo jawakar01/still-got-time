@@ -12,8 +12,8 @@ import { STEAM_MAGIC } from "../vendor/persona-save-lab/p3r/constants.js";
 
 export interface Found {
   /** Which game the file turned out to belong to. */
-  game: string; date: string; slot: Slot; stats: Record<string, number>; ranks: Record<string, number>; level: number; hours: number;
-  /** True when the time of day is a guess, so the person is asked to check it. */
+  game: string; date: string; slot: Slot; stats: Record<string, number>; ranks: Record<string, number>; level: number; hours?: number;
+  /** True when the date or time of day is a guess, so the person is asked to check it. */
   unsure: boolean;
   /** Set when the save is fine but outside the days we plan for. */
   outside?: "before" | "after";
@@ -55,9 +55,32 @@ function readP3R(raw: Uint8Array): Found {
     stats: Object.fromEntries(social.stats.map(x => [x.key[0].toUpperCase() + x.key.slice(1), levelOf(x.value, x.levels as unknown as [number, string][])])), level: h.playerLevel ?? 0, hours: Math.floor((h.playTime ?? 0) / 3600) });
 }
 
+/**
+ * Persona 4 Golden from Steam. Not locked, so the size is the only way to know the file. The two sizes are the version from
+ * 2020 and the one from 2023, which only adds data further on. Where things are: docs/save-formats.md
+ */
+const P4_SIZES = [216381, 217937];
+const P4_STATS: [string, number[]][] = [["Courage", [16, 40, 80, 140]], ["Knowledge", [30, 80, 150, 240]], ["Diligence", [16, 40, 80, 130]], ["Understanding", [16, 40, 80, 140]], ["Expression", [13, 33, 53, 85]]];
+/** The game's number for each person, from 1. Some have a second number for when you are dating. */
+const P4_PEOPLE = ["Fool", "Justice", "Lovers", "Lovers", "Priestess", "Priestess", "Magician", "Hierophant", "Devil", "Emperor", "Chariot", "Chariot", "Hermit", "Fortune", "Fortune", "Strength", "Strength",
+  "Hanged Man", "Death", "Empress", "Moon", "Moon", "Tower", "Star", "Sun", "Sun", "Sun", "Sun", "Temperance", "Judgement", "Jester", "Jester", "Aeon", "Aeon"];
+function readP4G(raw: Uint8Array): Found {
+  const v = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), day = v.getUint16(6484, true), phase = v.getUint8(6486), level = v.getUint8(3290), people = [];
+  for (let i = 0; i < 23; i++) {
+    const at = 6512 + i * 16, id = v.getUint8(at); if (!id) continue;
+    if (id > P4_PEOPLE.length) throw new Error("unknown person");
+    people.push({ arcana: P4_PEOPLE[id - 1], rank: v.getUint8(at + 2) });
+  }
+  if (day > 365 || phase > 5 || level < 1 || level > 99) throw new Error("not where things should be");
+  // Nobody has written down that day 0 is 1 April, so the person always checks the date.
+  return pack(games.find(g => g.id === "p4g")!, people, { date: addDays("2011-04-01", day), slot: phase === 5 ? "night" : "day", unsure: true,
+    stats: Object.fromEntries(P4_STATS.map(([name, needs], i) => [name, 1 + needs.filter(n => v.getUint16(3336 + i * 2, true) >= n).length])), level });
+}
+
 export async function readSave(raw: Uint8Array): Promise<Found> {
   const p3 = raw.length > 4 && STEAM_MAGIC.every((b, i) => raw[i] === b);
-  if (raw.length > TOO_BIG || (!isContainer(raw) && !p3)) throw new CantRead("This doesn't look like a Persona 5 Royal or Persona 3 Reload save from Steam.");
-  try { return p3 ? readP3R(raw) : await readP5R(raw); }
+  const p4 = !p3 && P4_SIZES.includes(raw.length) && !isContainer(raw);
+  if (raw.length > TOO_BIG || (!isContainer(raw) && !p3 && !p4)) throw new CantRead("This doesn't look like a Persona 5 Royal, Persona 4 Golden or Persona 3 Reload save from Steam.");
+  try { return p4 ? readP4G(raw) : p3 ? readP3R(raw) : await readP5R(raw); }
   catch (e) { throw e instanceof CantRead ? e : new CantRead("I couldn't read this save. It may be damaged, or from a version of the game I don't know yet."); }
 }

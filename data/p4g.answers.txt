@@ -1,0 +1,249 @@
+; One block per character. "R3" is the scene that takes you TO rank 3.
+; Answers are paraphrased on purpose: pick the option that means this.
+; Points are music notes without a matching Persona. "or" means both are equally good.
+; Checked against RPG Site's page for each person.
+# yosuke
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: (no choice, you just get it)
+R2: +3 say it sounds tough
+R3: +3 tease him about getting hairier | any
+R4: +2 tell him he's incredible | +1 cheer him on
+R5: +3 agree right away | +3 say you will soon
+R6: +3 tell him it's fine | +3 say he's mature
+R7: any | any | +3 say he was only upset. This one adds a bit more to the next scene
+R8: any
+R9: +1 tell him to cheer up | +3 agree with him
+R10: any
+# chie
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: (no choice, you just get it)
+R2: +3 agree | +2 say you're fine with it
+R3: +3 call it cute (needs Courage 3), or +2 call it feminine. From 8 November there is a different scene, where any answer works
+R4: +3 tell them to stop picking on her (needs Courage 3), or +1 say it's not their business | +3 hold her hand (needs Courage 3), or +2 make a joke
+R5: +3 say she looks happy | +3 promise to watch out for her
+R6: +3 agree completely | +3 say of course
+R7: any | +1 say it was no bother
+R8: +2 call it a first step, or say facing yourself is hard
+R9: any | +3 point out that she protected that kid | Romance: ask her out. Friends: say you're counting on her
+R10: Romance: +2 say it used to be messier, +3 like the idea, then hug her. Friends: any
+# marie
+source: https://www.rpgsite.net/feature/9849-persona-4-golden-marie-aeon-social-link-choices-unlock-guide
+R1: any
+R2: any
+R3: +2 say people play around, or that there's nothing to do | any | any | any | any | any | +2 tell her to hurry
+R4: +2 say it's fun | any | any | any
+R5: any
+R6: any | +3 say it's bamboo, or that it's sold somewhere | any
+R7: any
+R8: any
+R9: any | +3 any | Romance: say you love her, then hug her. Friends: say it's because she's your friend
+R10: Romance: +3 any, then +3 any. Friends: +3 say it was fun
+# strength
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: any
+R2: Kou: +3 pick Aiya or Junes, then +1 say you're jealous. Daisuke: +3 thank him for the help
+R3: Kou: +3 ask him to just tell you how, +1 say it's only a sport, or that you can see it, then +3 say to leave it to you. Daisuke: any
+R4: Kou: any first, then +1 say it's good for him or cheer him up. Daisuke: +1 agree warmly
+R5: Kou: +1 say he has some nerve, or ask what's wrong, then +1 suggest a rest or something fun. Daisuke: +3 say you're only getting started
+R6: Kou: any first, then +2 say he's right. Daisuke: +3 say you'd do anything for them (needs Understanding 4), or +1 say it's no problem
+R7: Kou: any. Daisuke: any first, then +1 like the idea, +1 say maybe, +1 say you have a problem
+R8: Kou: +3 suggest catching up with him, then any. Daisuke: +1 stop them, any, then +3 say that's his charm
+R9: Kou: +1 tell him not to jump to conclusions, then +1 ask if it was written lately. Daisuke: +2 say maybe, or that you don't know
+R10: any
+# sun
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: Yumi: any. Ayane: help out
+R2: Yumi: any, then +3 promise to give it your all. Ayane: +2 say she has talent (needs Understanding 3), or +1 say effort counts, then +2 help out
+R3: Yumi: any. Ayane: +2 tell her to forget it for today, any, then +1 praise her attitude
+R4: Yumi: +1 say no, or that it was how you said it, +1 ask what's wrong or offer help, then +2 say you can't forget. Ayane: +3 ask why she doesn't give up, +3 lead the way (both need Courage 3), then +2 disagree with her (needs Understanding 3)
+R5: Yumi: any first, any, +1 tell her to look after herself too, then +2 say yes you do. Ayane: any, then +3 say it's fine to mess up (needs Understanding 5), or +1 say she can do it
+R6: Yumi: +1 ask how her mother is. Ayane: any
+R7: Yumi: +3 say he's a kind father. Ayane: stand up for her, then +3 hold her (needs Courage 3)
+R8: Yumi: +3 encourage her gently, or cry with her. Ayane: Romance: +3 tell her how you feel. Friends: change the subject
+R9: Yumi: any, any, then +3 tell her to take her time, or that she's always cheerful. Ayane: only the romance has a choice. +3 invite her to your house (needs Courage 5), or +2 go for food
+R10: Yumi: hug her for the romance, then any. Ayane: any
+# eri
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: any
+R2: +3 say you hate kids | any
+R3: +1 any | any
+R4: any | +3 say she's right | +1 tell her to let it go
+R5: any
+R6: any | any | any | +3 name the superhero show, Featherman
+R7: any | any | +2 say they're both afraid | +2 tell her that's not true
+R8: any
+R9: +3 any | any | +3 any | +3 any
+R10: +3 any
+# nanako
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: (no choice, you just get it)
+R2: +2 tell her to go ahead and ask | +2 say that's right | +3 say you have her
+R3: +3 offer to buy some, alone or together | +3 say it's not her fault (needs Courage 3)
+R4: +2 ask if there's anything else | +3 say they go to heaven | +1 say you don't know | +1 say her dad is protecting her
+R5: +3 say it's someone you love a lot | +3 ask if he really said that | +3 listen to her (needs Understanding 3), or +2 talk with her
+R6: +1 swear to it | +3 offer to ask him together
+R7: suggest going to look for her. This one helps with her dad | any | +3 suggest going home
+R8: +3 offer to help her look | +3 any
+R9: +3 tell her he loves her too | +2 any | +3 play with her
+R10: +2 say sure | +3 say let's do it
+# fox
+source: https://www.rpgsite.net/feature/9832-persona-4-golden-fox-hermit-social-link-quest-guide
+R1: (no choice, you just get it)
+R2: Quest 7, a wish for love. Talk to the girl in the first floor lobby, then to her on the second floor the next day and say you read it, then once more the day after
+R3: Quest 8, no more snacks. Give a Meat Gum to the woman in the south shopping district. Chie can give you one on the roof
+R4: Quest 9, the lost dog. Find it at the riverbank and in the north shopping district on different dry days, talk gently, then feed it a beef skewer
+R5: Quest 10, a boy who wants friends. Turn down his money, bring him a prize sticker from the Sunday shopping channel, then a sticker from Nanako. Nanako is away from November, so do it before then
+R6: Quest 11, a life with meaning. Offer to build the man's model, then work on it at your desk four times
+R7: Quest 12, better at speaking. Help the girl on the school roof over three days. You need high Understanding, Expression and Courage
+R8: Quest 13, scared of cats. First finish quest 20 and feed the cat, then take it to the man at the flood plain, and later bring him a Red Goldfish
+R9: Quest 14, a lost wallet. The right one is the square wallet by the lamp post near the shrine. The round one by the river is wrong
+R10: Quest 15, the guardian fish. Ride your scooter often enough to reach the beach, catch the river guardian with an Inaba Jewel Beetle, then the sea guardian with a Genji Beetle
+# dojima
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: any
+R2: +3 say you were working | +2 ask about him | +3 say that's a stretch
+R3: any | +2 say you're family either way, or that you don't get it
+R4: +3 ask for cream, or a surprise | +2 say he doesn't have to
+R5: +2 offer to help | +2 ask if he's all right, or bring up Nanako
+R6: +2 suggest talking outside | any
+R7: +1 ask if this matters more
+R8: +2 offer him coffee | +3 call him a coward (needs Courage 5), or +1 anything else
+R9: +2 say it was fun | +3 ask if it was hard
+R10: +3 say he doesn't need to put your name on it | +3 any
+# ai
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: say yes when she asks you to skip class
+R2: +1 say you'll have to come back | +2 tell her to buy it herself | any
+R3: +1 ask her to go shopping, or to just relax | +2 say not exactly | Anything except calling it cruel. That one turns the link against you
+R4: stop them | +3 any
+R5: +1 any | +1 tell her to be more confident, or say nothing | Say it's no problem. Refusing turns the link against you
+R6: any | any | Romance: offer to be her boyfriend. Friends: say nothing, then ask if she's sure
+R7: Romance: +3 like her clothes, +1 say yes, +3 say of course she is. Friends: +3 say you don't mind, then +3 any
+R8: Romance: +3 say of course, then +3 say naturally. Friends: +3 say it happens all the time, or that she can be cruel
+R9: Romance: any, +1 any, any, then +3 say sure, or that you always knew. Friends: any, then +3 thank her. Never say you need time apart. That ends the link for good
+R10: Romance: any. Friends: accept her for the romance, or turn her down to stay friends
+# adachi
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: any
+R2: any | any | +2 agree that it sounds annoying
+R3: +1 ask why he doesn't really come over | +2 say you can cook | any | any
+R4: +1 say no | +3 say you didn't see that coming
+R5: +3 say he's right | any | any
+R6: any | any | +3 agree with him
+R7: comes by itself when you finish the sixth dungeon
+R8: go and see him alone on the evening of 7 December
+R9: comes by itself when you finish the December dungeon
+R10: comes by itself on 20 March. Don't go home early that day
+# sayoko
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: any
+R2: +1 ask what she means, or say you're not interested
+R3: +2 say it's for the money | +1 say you have a girlfriend, or that she's in front of you | +2 tell her to stop
+R4: any | any | +1 any | any
+R5: +1 compare it to a soap opera | any | +3 comfort her (needs Understanding 5), or +1 cheer her up
+R6: any
+R7: +2 tell her to hang in there
+R8: (no choice, you just get it)
+R9: any
+R10: any
+# shu
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: any | any
+R2: any | +1 say of course you know (needs Knowledge 4) | +1 stay and help him (needs Diligence 5)
+R3: +2 call school boring | +2 say it's the countryside, after all
+R4: +1 say that's how things are | +2 say he's not the only one (needs Courage 4)
+R5: +1 say there isn't any | +2 tell him to leave it to you | +1 say you don't mind
+R6: any | any | +3 say that's not why
+R7: any | +2 talk about what you like in a girl, or +1 something you saw on TV
+R8: +2 point at yourself | any | +2 cheer him up (needs Expression 5), or +1 ask what's wrong
+R9: any | any | any | any | reason with him kindly
+R10: +3 any
+# hisano
+source: https://www.rpgsite.net/feature/9835-persona-4-golden-hisano-kuroda-death-social-link-choices-unlock-guide
+R1: any
+R2: any
+R3: any
+R4: any
+R5: any
+R6: any
+R7: any. First get her husband's letter from the old man at Daidara Metalworks
+R8: any. First get her own letters from the old man at Daidara Metalworks
+R9: any
+R10: any
+# kanji
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: any
+R2: +2 say he only has to change
+R3: any
+R4: +2 say there are plenty | +3 offer to go along | +1 ask if he's giving him a new one
+R5: any | +3 say it was impressive
+R6: any
+R7: +3 say you want to learn too | any
+R8: +3 say Kanji did nothing (needs Courage 4), or ask for a warrant (needs Knowledge 4) | any | +3 tell them to believe it (needs Expression 4), or +2 let Kanji explain
+R9: +2 ask how it went | +3 say you're happy for him
+R10: any
+# naoki
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: any
+R2: +2 ask if he got tired of the food | +2 say it's making your parents happy, or that you don't know
+R3: +3 tell a story about your own mistake | +3 offer to tell them off, or let them gossip
+R4: +3 talk back to the woman (needs Courage 4), or flatter her (needs Expression 4) | +2 say it's not his fault
+R5: +3 say it's a good idea | any
+R6: any | +3 say he's not alone in that
+R7: +3 say you don't mind | +1 say to act on it
+R8: any | +3 say you can't just ignore him
+R9: +3 say everyone is different | any | +3 tell him to let it all out (needs Understanding 5)
+R10: +3 say you did nothing
+# yukiko
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: (no choice, you just get it)
+R2: +1 any | +2 like the idea
+R3: +1 any | +2 wish her luck | +3 say you're in (needs Courage 4), or +1 say you don't mind
+R4: +3 start eating (needs Courage 3), or +1 anything else | +2 say there'll be a next time | +2 say you're having fun
+R5: +1 ask what it's all for | any
+R6: +1 ask if she's improved | +1 tell her to keep practising | +2 say they care about her
+R7: any | +3 say they have it right
+R8: any | +3 say she was cool
+R9: +3 say it was for her | Romance: say you really like her. Friends: anything else
+R10: Romance: any, any, then +3 say she'll protect you. Friends: any, then +3 thank her
+# rise
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: (no choice, you just get it)
+R2: +2 suggest ordering in
+R3: +3 ask what she's looking for
+R4: +3 take her hand and run | +3 play along with her | +3 say you don't mind
+R5: +3 say always | +3 say you don't know
+R6: any | any | +1 ask if she's having doubts | +3 say it's fine if she means it
+R7: any | +1 say you're happy, or that it doesn't matter | +3 laugh it off (needs Courage 5), or +1 anything else
+R8: any | Romance: hold her. Friends: just stand there
+R9: +3 say the idol is part of her too
+R10: any
+# naoto
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: any
+R2: +1 say that's no fun | any | +2 bring up the card
+R3: +2 ask if it's a challenge | any
+R4: +2 ask if it's another card | any | +2 suggest catching him together
+R5: +1 say to burn it | +1 guess a mailbox | +1 be glad it's back (needs Understanding 5) | +2 say let's do it. Never say they're on their own. That turns the link against you
+R6: +1 say you looked reliable, or useless | +2 say the numbers matter | Romance: say you're glad she's a girl. Friends: +3 say it doesn't matter
+R7: +1 try taking away 40 and 4 | +2 tell them not to be afraid
+R8: +2 say you feel a bit sad | Romance: step in to protect her, then say you love her. Friends: say it's because you're friends
+R9: +2 guess somewhere high | +2 guess throwing things away
+R10: Romance: +3 ask if it's that interesting, then any. Friends: +3 say it was exciting, then +3 say you want to be partners
+# team
+source: https://www.rpgsite.net/feature/9824-persona-4-golden-endings-guide-how-to-unlock-the-true-ending-and-secret-dungeon
+R10: The choices on 3 December, in order: any | ask everyone to wait | say you're missing something | say it's about how they truly feel | say something bothers you | say again that you're missing something | tell them to calm down
+# seekers
+R4: On 5 December, say who you really suspect, then tell your friends. The guide below has the name
+# margaret
+source: https://steamcommunity.com/sharedfiles/filedetails/?id=2156615735
+R1: visit the Velvet Room from 19 May with Knowledge 3
+R2: Ippon-Datara with Sukukaja. Try Sylph with Archangel
+R3: Matador with Mahama. Try Unicorn with Yaksini
+R4: Gdon with Rampage. Try Ares with Unicorn
+R5: Neko Shogun with Bufula. Special fusion
+R6: Black Frost with Auto-Sukukaja. Special fusion
+R7: Yatagarasu with Megido. Special fusion
+R8: Yatsufusa with Mediarama. Special fusion
+R9: Ganesha with Tetrakarn. Try Cu Chulainn with Decarabia
+R10: Trumpeter with Mind Charge. Special fusion

@@ -1,6 +1,6 @@
 # Save format notes
 
-Collected on 26 Dec 2026 by reading other people's open-source work. The app can now read Persona 5 Royal and Persona 3 Reload saves, but that has only been tested with made-up ones so far, not with a real save.
+Collected on 26 Dec 2026 by reading other people's open-source work. The app can now read Persona 5 Royal, Persona 4 Golden and Persona 3 Reload saves, but that has only been tested with made-up ones so far, not with a real save.
 
 Main reference: https://github.com/Luckyseer/p3r-save-editor (Persona Save Lab, MIT). It already reads and writes Persona 5 Royal and Persona 3 Reload saves in the browser. If its code is reused, keep its LICENSE, including the P3R-Save-EnDecryptor notice inside it.
 
@@ -38,6 +38,15 @@ Main reference: https://github.com/Luckyseer/p3r-save-editor (Persona Save Lab, 
 - Date, original layout: day counter 1928, time of day 1929, day skip flag 1930. Updated layout: 1932, 1933, 1934. Found in RealDarkCraft/persona-3-reload-save-editor and mp-pinheiro/persona-3-reload-save-editor, and the shift of 4 matches Persona Save Lab. Neither of those two repos has a licence file that was found, so use the facts and do not copy the code. The header's Month and Day must match.
 - Party HP, SP, level and EXP indexes, items and Personas: see p3r/js/constants.js in Persona Save Lab.
 - Episode Aigis saves share the container but have no social links. Reject them politely.
+
+## Persona 4 Golden, Steam
+
+- Location: <Steam>\userdata\<steam id>\1113000\remote\data0001.bin to data0016.bin. The app only looks in the default Steam folder.
+- Not encrypted. Little-endian. 216,381 bytes in the 2020 version, 217,937 in the 2023 version. The newer one adds 1,556 bytes at 0x19D10, so everything below is in the same place in both. Source: convert.py in https://github.com/nnesu/p4g-32bit-to-switch (MIT).
+- Places, from https://github.com/fendevel/P4G-Save-Tool (MIT): level u8 at 3290. Social stats u16 each at 3336, in the order Courage, Knowledge, Diligence, Understanding, Expression. Day number at 6484. Time of day u8 at 6486, where 5 is evening and 0 to 4 are earlier. Social Links at 6512, 23 slots of 16 bytes: ID u8 at +0, rank u8 at +2, progress u8 at +4.
+- Social Link IDs: 1 Investigation Team, 2 Nanako, 3/4 Rise, 5/6 Yukiko, 7 Yosuke, 8 Dojima, 9 Sayoko, 10 Kanji, 11/12 Chie, 13 Fox, 14/15 Naoto, 16 Kou, 17 Daisuke, 18 Naoki, 19 Hisano, 20 Margaret, 21/22 Ai, 23 Shu, 24 Teddie, 25/26 Yumi, 27/28 Ayane, 29 Eri, 30 Seekers of Truth, 31/32 Adachi, 33/34 Marie.
+- Points needed for levels 2 to 5: Courage 16 40 80 140. Knowledge 30 80 150 240. Diligence 16 40 80 130. Understanding 16 40 80 140. Expression 13 33 53 85.
+- NOT CONFIRMED: that day 0 is 1 April 2011, as in Persona 5 Royal, and that the day number takes two bytes. The app always asks the person to check the date.
 
 ## Metaphor: ReFantazio, Steam
 

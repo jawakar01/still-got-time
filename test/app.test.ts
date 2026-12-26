@@ -9,7 +9,7 @@ const state = await import("data:text/javascript;charset=utf-8," + encodeURIComp
 
 test("no answer is inside the app itself, only in files opened by Show answers", async () => {
   const app = (await bundle("src/main.ts", "iife")).toLowerCase(); let checked = 0;
-  for (const id of ["p5r", "p3r", "metaphor"]) for (const who of Object.values(parseAnswers(readFileSync(`data/${id}.answers.txt`, "utf8")))) for (const list of Object.values(who.ranks)) for (const x of list) {
+  for (const id of ["p5r", "p3r", "metaphor", "p4g"]) for (const who of Object.values(parseAnswers(readFileSync(`data/${id}.answers.txt`, "utf8")))) for (const list of Object.values(who.ranks)) for (const x of list) {
     const words = x.replace(/^(\+\d+)? ?\?? ?/, "").toLowerCase(); if (words.length < 12) continue;
     checked++; assert(!app.includes(words), `answer text in the app: ${words}`);
   }
@@ -22,8 +22,8 @@ test("damaged progress is dropped without touching the other games", () => {
   for (const junk of [null, "", "{", "[]", '{"v":9}']) assert.deepEqual(state.restore(junk), state.empty());
 });
 test("cleared progress is still there after closing the app, but only if it is sound", () => {
-  const p5r = state.games[0], s = { ...state.blank(p5r), date: "2016-07-05" }, back = (x: unknown) => state.restore(JSON.stringify({ ...state.empty(), cleared: [x, null, null] })).cleared[0];
-  assert.deepEqual(back(s), s); assert.equal(back({ ...s, date: "<img>" }), null); assert.deepEqual(state.restore('{"v":2,"saves":[]}').cleared, [null, null, null]);
+  const p5r = state.games[0], s = { ...state.blank(p5r), date: "2016-07-05" }, back = (x: unknown) => state.restore(JSON.stringify({ ...state.empty(), cleared: [x] })).cleared[0];
+  assert.deepEqual(back(s), s); assert.equal(back({ ...s, date: "<img>" }), null); assert.deepEqual(state.restore('{"v":2,"saves":[]}').cleared, state.games.map(() => null));
 });
 test("answers and spoiler names start hidden", () => { assert.equal(state.empty().answers, false); assert.equal(state.empty().names, false); });
 test("days left counts today, and skips days Metaphor does not have", () => {

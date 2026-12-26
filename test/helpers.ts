@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { plan, openOn, isFree, visitsFor, targetOf, type Game, type Save, type Plan } from "../src/planner.ts";
+import { plan, openOn, isFree, inRanges, visitsFor, targetOf, type Game, type Save, type Plan } from "../src/planner.ts";
 
 export const load = (id: string): Game => JSON.parse(readFileSync(`data/${id}.json`, "utf8"));
 export const fresh = (g: Game, over: Partial<Save> = {}): Save => ({
@@ -30,6 +30,8 @@ export function replay(g: Game, s: Save, p: Plan = plan(g, s)): Plan {
     for (const gt of l.gates) if (gt.rank === r + 1) {
       if (gt.stat) assert(stats[gt.stat] >= gt.level!, `${l.id} stat gate`);
       if (gt.from) assert(x.date >= gt.from, `${l.id} date gate`);
+      if (gt.slot) assert.equal(x.slot, gt.slot, `${l.id} half of the day`);
+      assert(!inRanges(x.date, x.slot, gt.closed), `${l.id} rank closed`);
       if (gt.link) assert((ranks[gt.link] ?? 0) >= gt.min!, `${l.id} link gate`);
     }
     prog[l.id] = (prog[l.id] ?? 0) + 1;

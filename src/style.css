@@ -16,6 +16,9 @@
   --next:#fff;--nink:#08157a;--ndim:#3a4a9c;--go:#0a3bd0;--ongo:#fff;--head:MontHeavy,sans-serif;--body:Mont,system-ui,sans-serif;--btn:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
 [data-game=metaphor]{--page:#14494a;--on:#fff;--panel:#0b1416;--ink:#f7f4ee;--dim:#b9ccca;--line:#33494a;--soft:#22393b;--pop:#f7f4ee;--onpop:#0b1416;--hit:#cf1040;--onhit:#fff;--bad:#ff8aa3;--ring:#7ff0e0;
   --next:#f7f4ee;--nink:#0b1416;--ndim:#4a5a5a;--go:#cf1040;--ongo:#fff;--head:Play,serif;--body:Spectral,Georgia,serif;--btn:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+[data-game=p4g]{--page:#ffd900;--on:#17130c;--panel:#17130c;--ink:#fff;--dim:#dccf9c;--line:#4b4122;--soft:#3a3118;--pop:#fff;--onpop:#17130c;--hit:#ffd900;--onhit:#17130c;--bad:#ff9d7a;--ring:#1f6bff;
+  --next:#fffdf2;--nink:#17130c;--ndim:#655626;--go:#c44b00;--ongo:#fff;--head:Bowlby,sans-serif;--body:Barlow,system-ui,sans-serif;--btn:inset(0 round 15px);
+  --bars:#e8351f,#e8351f 16.7%,#ff8a00 0,#ff8a00 33.3%,#ffd900 0,#ffd900 50%,#35b44a 0,#35b44a 66.7%,#1f9be0 0,#1f9be0 83.3%,#7d4cc4 0}
 
 /* How much of the game is over, from 0 to 1. Registered so it can glide to a new value. */
 @property --gone{syntax:"<number>";inherits:true;initial-value:0}
@@ -46,8 +49,8 @@ button:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--ring),inset 0
   [data-game=p5r] button:hover:not(:disabled,.name,.quiet,.games *,.main *){rotate:-1.6deg;scale:1.04;clip-path:polygon(6px 0,calc(100% - 5px) 6px,100% calc(100% - 4px),0 100%)}
   [data-game=p3r] button:hover:not(:disabled,.name,.quiet,.games *,.step *){translate:7px 0}}
 
-/* The three games. Each tab always wears its own game's look. */
-.games{display:grid;grid-template-columns:repeat(3,1fr);max-width:1320px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 12px 0;align-items:end}
+/* The four games. Each tab always wears its own game's look. */
+.games{display:grid;grid-template-columns:repeat(4,1fr);max-width:1320px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 12px 0;align-items:end}
 .games button{height:66px;padding:7px 4px;transition:transform 260ms cubic-bezier(.2,1.4,.4,1)}
 .games img{display:block;width:100%;height:100%;object-fit:contain}
 /* Each one is a small poster. The button itself is the frame, ::before is the picture and ::after sits on top of it. */
@@ -60,7 +63,9 @@ button:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--ring),inset 0
 .games .g-p3r::after{inset:80% 0 0;background:url(art/wave-tab.svg) 0 0/130px 100% repeat-x}
 .games .g-metaphor{background:#0b1416;clip-path:polygon(4% 5%,50% 0,97% 7%,100% 93%,52% 100%,0 95%)}.games .g-metaphor img{filter:invert(1) drop-shadow(0 0 1px #0b1416) drop-shadow(0 0 1px #0b1416) drop-shadow(0 2px 0 #0b1416)}
 .games .g-metaphor::before{background:url(art/sun.svg) 88% -16px/58px no-repeat,url(art/crowd.svg) 30% 100%/auto 46% repeat-x,url(art/painting.svg) 0 0/100% 135%}
-.games [aria-current]{height:78px}.games .g-p5r[aria-current],.games .g-p3r[aria-current]{background:#fff}.games .g-metaphor[aria-current]{background:#fffaf0}
+.games .g-p4g{background:#17130c;clip-path:inset(0 round 13px);padding:5px 4px}
+.games .g-p4g::before{background:repeating-linear-gradient(#0000 0 3px,#17130c1f 3px 4px),linear-gradient(100deg,#0000 30%,#e8351f 0 37%,#ff8a00 0 44%,#fff3a8 0 51%,#35b44a 0 58%,#1f9be0 0 65%,#7d4cc4 0 72%,#0000 0),#ffd900}
+.games [aria-current]{height:78px}.games .g-p5r[aria-current],.games .g-p3r[aria-current]{background:#fff}.games .g-metaphor[aria-current]{background:#fffaf0}.games .g-p4g[aria-current]{background:#fff}
 .games button:not([aria-current]){transform:scale(.93)}.games button:not([aria-current]):hover{transform:none}
 
 .main{position:fixed;inset:auto 0 0;z-index:5;display:flex;overflow:hidden;background:var(--panel);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
@@ -102,6 +107,7 @@ main{padding:14px 16px calc(116px + env(safe-area-inset-bottom));max-width:1320p
 .planhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.planhead div{display:flex;gap:8px}.hang .planhead>div{display:block}
 .d{display:grid;grid-template-columns:52px 1fr 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:16px;font-variant-numeric:tabular-nums lining-nums}.d.head{border:0;color:var(--dim);font-size:14.5px}
 .d>div{padding:4px 8px;overflow-wrap:anywhere}.d .link{font-weight:700}.d .link small{font-weight:400}.d .stat,.d .buffer,.d .free,.d .none{color:var(--dim)}.d .hit,.d .hit small{background:var(--hit);color:var(--onhit)}
+.d .auto{grid-column:2/-1;color:var(--dim)}.notice.auto{font-weight:400}.dates{list-style:none;margin:0;padding:0}.dates li{display:grid;grid-template-columns:118px 1fr;margin:6px 0}
 .rank{border-top:1px solid var(--line);padding:6px 0}.rank ol{margin:8px 0;padding-left:26px}.rank li{margin:6px 0}.pts{color:var(--bad);white-space:nowrap}
 .hang{display:flex;flex-direction:column;min-height:100vh;max-width:760px;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 .say{flex:1;display:flex;flex-direction:column;justify-content:center;background:var(--next);color:var(--nink);padding:22px;margin:16px 0}.say button:not(.go){background:var(--nink);color:var(--next)}.say .pts{color:inherit}.say small{color:var(--ndim)}
@@ -205,8 +211,35 @@ main{padding:14px 16px calc(116px + env(safe-area-inset-bottom));max-width:1320p
 .w-metaphor>b{font-family:Play;letter-spacing:-.02em}
 .c-metaphor>div{position:relative;isolation:isolate;color:#fff;rotate:-3deg;padding:44px 20px}.c-metaphor>div::before{content:"";position:absolute;inset:0 -30% 0 0;z-index:-1;background:#cf1040;-webkit-mask:url(art/brush.svg) 0 0/100% 100%;mask:url(art/brush.svg) 0 0/100% 100%}
 
+/* ---------- Persona 4: a television left on. The fog comes up as the year runs out. */
+/* The page is bright, so buttons that sit on it need their own light text. */
+:where([data-game=p4g]) button{color:var(--ink)}:where([data-game=p4g]) .quiet{color:inherit}
+[data-game=p4g] .bg i:nth-child(1){width:150vmax;height:150vmax;left:50%;top:32%;margin:-75vmax;border-radius:50%;background:repeating-radial-gradient(circle,#0000 0 46px,#ffb80066 46px 92px)}
+[data-game=p4g] .bg i:nth-child(2){width:190px;height:170vh;right:8vw;top:-30vh;transform:rotate(24deg);background:linear-gradient(90deg,#ff7355 16.7%,#ffa53d 0 33.3%,#fff0a0 0 50%,#83d38d 0 66.7%,#74c4f2 0 83.3%,#b498e6 0)}
+/* Paler than the other bars, because words sometimes sit on it. */
+[data-game=p4g] .bg i:nth-child(3){left:-30%;right:-30%;top:8%;height:130vh;transform:translateY(calc((1 - var(--gone))*84vh));background:radial-gradient(38% 13vh at 22% 14vh,#fffdf2 40%,#fffdf200),radial-gradient(34% 8vh at 50% 9vh,#fffdf2 40%,#fffdf200),radial-gradient(40% 14vh at 80% 15vh,#fffdf2 40%,#fffdf200),linear-gradient(#fffdf200 12vh,#fffdf2 22vh);opacity:.86}
+[data-game=p4g] :is(h1,h2,h3,.line){letter-spacing:-.02em;line-height:1.14}[data-game=p4g] h1{font-size:clamp(27px,7vw,48px)}[data-game=p4g] h2{font-size:23px}[data-game=p4g] h3{font-size:18px}
+[data-game=p4g] :is(.card,.p-people,.p-plan){border-radius:26px;padding:24px 22px}[data-game=p4g] :is(.planhead h2,.p-people>h2,.card>h2){color:#ffd900}[data-game=p4g] .hang .planhead h2{color:inherit}
+/* Lists that sit straight on the page in the other looks get a dark strip each here. */
+[data-game=p4g] .narrow>.person{background:var(--panel);color:var(--ink);border:0;border-radius:18px;padding:10px 18px;margin:8px 0}
+[data-game=p4g] :is(.next,.say){position:relative;border-radius:26px;border:7px solid #17130c;padding:38px 22px 24px;overflow:hidden}[data-game=p4g] .next h2{font-size:clamp(27px,7.4vw,38px)}
+[data-game=p4g] :is(.next,.say)::before{content:"";position:absolute;inset:0 0 auto;height:15px;background:linear-gradient(90deg,var(--bars))}
+[data-game=p4g] .when{color:#a63d00}[data-game=p4g] .notice{border-radius:12px}
+/* The date is on the screen of an old set, colour bars and all. */
+[data-game=p4g] .date{position:relative;isolation:isolate;overflow:hidden;width:max-content;min-width:min(320px,84vw);max-width:100%;margin:16px auto 22px;padding:20px 30px 34px;border-radius:44px/38px;background:#17130c;color:#fff;border:9px solid #17130c;box-shadow:inset 0 0 0 4px #fff}
+[data-game=p4g] .date::before{content:"";position:absolute;z-index:-1;inset:auto 0 4px;height:18px;background:linear-gradient(90deg,var(--bars))}
+[data-game=p4g] .date::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 3px,#0004 3px 5px);pointer-events:none}
+[data-game=p4g] .ghost{display:none}[data-game=p4g] .num{font-size:clamp(76px,22vw,112px);letter-spacing:-.05em;display:flex;align-items:center;justify-content:center;color:#ffd900}
+[data-game=p4g] .m{font-size:.62em;color:#fff}[data-game=p4g] .cutline{width:8px;height:.74em;background:#c44b00;transform:rotate(18deg);margin:0 .12em}
+[data-game=p4g] .wd{display:flex;gap:10px;justify-content:center;font-size:18px;margin-top:4px}[data-game=p4g] .wd span{color:#ffd900;font-weight:700}[data-game=p4g] .left{text-align:center}
+[data-game=p4g] .bg i:nth-child(1){animation:p4-signal 9s linear infinite}@keyframes p4-signal{to{scale:1.13}}
+[data-game=p4g] .bg i:nth-child(3){animation:p4-fog 14s ease-in-out infinite alternate}@keyframes p4-fog{to{translate:9vw -2vh}}
+.w-p4g>i{top:0;height:100%;width:17%}.w-p4g>i:nth-child(1){left:0;background:#e8351f}.w-p4g>i:nth-child(2){left:16.6%;background:#ff8a00}.w-p4g>i:nth-child(3){left:33.3%;background:#ffd900}.w-p4g>i:nth-child(4){left:50%;background:#35b44a}.w-p4g>i:nth-child(5){left:66.6%;background:#1f9be0}.w-p4g>i:nth-child(6){left:83.3%;background:#7d4cc4}
+.w-p4g>b{font-family:Bowlby;font-size:clamp(34px,10.4vw,130px);letter-spacing:-.03em}.w-p4g>b>span{background:#17130c;color:#ffd900;padding:.16em .4em .22em;border-radius:.3em}
+.c-p4g>div{background:#17130c;color:#ffd900;border:solid;border-width:14px 0;border-image:linear-gradient(90deg,var(--bars)) 1;rotate:-3deg}
+
 @media(min-width:900px){
-  main{padding-bottom:56px}.games{justify-content:start;grid-template-columns:repeat(3,230px);padding-top:18px;padding-left:16px}
+  main{padding-bottom:56px}.games{justify-content:start;grid-template-columns:repeat(4,230px);padding-top:18px;padding-left:16px}
   .main{position:static;max-width:1320px;margin:14px auto 0;background:none;overflow:visible;gap:6px;padding:0 16px}.main button{flex:none;padding:8px 22px;color:var(--on)}.main button.on,.main button.on:hover{color:var(--ink)}.pill{background:var(--panel)}.main .people,.main .plan,.narrowonly{display:none}
   .board{display:grid;grid-template-columns:minmax(400px,5fr) 7fr;gap:24px;align-items:start}.board>section{display:block!important;margin:0}.p-today{grid-column:1/-1}
   .hero{display:grid;grid-template-columns:360px 1fr;gap:56px;align-items:center;padding:10px 0 18px}.next .act button{flex:0 1 auto}.next{max-width:760px}
@@ -235,3 +268,5 @@ main.scanning{padding-top:calc(20px + env(safe-area-inset-top))}
 @media(min-width:1180px){.year>ol{display:flex}.year>ol>li{flex:1 1 0;padding-right:10px}.year>ol>.gone{flex:0 0 auto}
   .line-of{--dir:to right;height:12px;margin:12px -10px 16px 0}.line-of i{top:50%;translate:-50% -50%}
   .end{width:14px;height:14px;border-radius:50%;background:var(--pop);border:2px solid var(--panel)}i.stop{width:4px;height:26px;background:var(--bad)}.here{width:8px;height:32px;background:var(--pop);outline:3px solid var(--panel)}}
+/* Persona 4's letters are wide and the months are narrow. */
+@media(min-width:1180px){[data-game=p4g] .year h3{font-size:14.5px}[data-game=p4g] .year ul{font-size:14px}[data-game=p4g] .year>ol>li{padding-right:4px}}

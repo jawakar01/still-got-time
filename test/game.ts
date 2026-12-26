@@ -20,8 +20,13 @@ export function gameTests(id: string, least: Record<string, number>) {
         if (gt.link) assert(ids.has(gt.link));
       }
     }
+    for (const a of g.auto) {
+      assert(!ids.has(a.id)); const when = Object.values(a.ranks).filter(w => /^\d/.test(w)); assert(when.length || a.note, a.id);
+      for (const k of Object.keys(a.ranks)) assert(+k >= 1 && +k <= g.maxRank);
+      when.forEach((w, i) => { assert.match(w, /^\d{4}-\d\d-\d\d$/); assert(!i || w >= when[i - 1], `${a.id} goes backwards on ${w}`); });
+    }
     for (const [who, a] of Object.entries(parseAnswers(readFileSync(`data/${id}.answers.txt`, "utf8")))) {
-      assert(ids.has(who), `answers for unknown ${who}`);
+      assert(ids.has(who) || g.auto.some(b => b.id === who), `answers for unknown ${who}`);
       for (const r of Object.keys(a.ranks)) assert(+r >= 1 && +r <= g.maxRank);
     }
   });

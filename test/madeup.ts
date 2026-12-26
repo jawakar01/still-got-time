@@ -39,3 +39,9 @@ export function p3r(x: P3): Uint8Array {
   return encryptSteam(new Uint8Array(Buffer.concat([Buffer.from("GVAS"), u32(x.version ?? 2), str(x.aigis ? "/Script/xrd777.AstreaSaveGame" : "/Script/xrd777.XRD777SaveGame"),
     num("Month", "IntProperty", x.month), num("Day", "IntProperty", x.day), word("Week", "ECldWeek", x.week), word("TimeZone", "ECldTimeZone", x.time), num("PlayerLevel", "UInt32Property", x.level), num("PlayTime", "UInt32Property", x.hours * 3600 * 30), ...area])));
 }
+
+export interface P4 { day: number; phase: number; level: number; stats: number[]; people: [id: number, rank: number][]; size?: number }
+export function p4g(x: P4): Uint8Array {
+  const b = Buffer.alloc(x.size ?? 217937); b.writeUInt16LE(x.day, 6484); b[6486] = x.phase; b[3290] = x.level; x.stats.forEach((v, i) => b.writeUInt16LE(v, 3336 + i * 2));
+  x.people.forEach(([id, rank], i) => { b[6512 + i * 16] = id; b[6514 + i * 16] = rank; }); return new Uint8Array(b);
+}

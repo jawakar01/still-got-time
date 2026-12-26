@@ -18,6 +18,9 @@ fn slots(game: &str) -> Vec<PathBuf> {
             .filter(|p| named(p, "DATA", "")).map(|p| p.join("DATA.DAT")).filter(|p| p.is_file()).collect(),
         "p3r" => folders_in(base.join("SEGA/P3R/Steam")).into_iter().flat_map(folders_in)
             .filter(|p| named(p, "SaveData", ".sav") && p.is_file()).collect(),
+        // Persona 4 Golden saves inside the Steam folder itself. A Steam that lives somewhere else needs "Choose a file".
+        "p4g" => std::env::var_os("ProgramFiles(x86)").map(PathBuf::from).into_iter().flat_map(|p| folders_in(p.join("Steam/userdata")))
+            .flat_map(|u| folders_in(u.join("1113000/remote"))).filter(|p| named(p, "data0", ".bin") && p.is_file()).collect(),
         _ => vec![],
     }
 }

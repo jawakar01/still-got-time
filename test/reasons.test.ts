@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { plan, deadlineOf, targetOf } from "../src/planner.ts";
-import { reason, finishes } from "../src/reasons.ts";
+import { reason, finishes, storyRanks } from "../src/reasons.ts";
 import { load, fresh } from "./helpers.ts";
 
-for (const [id, date] of [["p5r", "2016-07-10"], ["p3r", "2009-07-30"], ["metaphor", "2024-07-25"]]) test(`${id}: every reason given is true all the way through a plan`, () => {
+for (const [id, date] of [["p5r", "2016-07-10"], ["p3r", "2009-07-30"], ["metaphor", "2024-07-25"], ["p4g", "2011-08-01"]]) test(`${id}: every reason given is true all the way through a plan`, () => {
   const g = load(id), s = fresh(g, { date }), p = plan(g, s), said = { stat: 0, link: 0 };
   const find = (who: string) => g.links.find(l => l.id === who)!;
   p.steps.forEach((x, k) => {
@@ -25,4 +25,10 @@ for (const [id, date] of [["p5r", "2016-07-10"], ["p3r", "2009-07-30"], ["metaph
   assert(said.stat > 5 && said.link > 20);
   const ends = finishes(g, p); assert.equal(ends.length, g.links.length - p.misses.length);
   for (const e of ends) { assert(e.date <= deadlineOf(g, find(e.id))); assert(!p.misses.some(m => m.id === e.id)); }
+});
+test("ranks the story gives are in order, start from the rank before, and skip the ones without a date", () => {
+  const all = storyRanks(load("p5r")), igor = all.filter(x => x.id === "igor").map(x => [x.from, x.to, x.date]);
+  assert.deepEqual(igor.slice(0, 3), [[0, 1, "2016-04-12"], [2, 3, "2016-05-05"], [4, 5, "2016-06-11"]]);
+  assert.deepEqual(all.filter(x => x.id === "sae").at(-1), { id: "sae", from: 6, to: 10, date: "2016-11-20" });
+  assert(all.some(x => x.id === "ann" && x.to === 1)); assert(all.every((x, i) => !i || x.date >= all[i - 1].date));
 });

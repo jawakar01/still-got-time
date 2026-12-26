@@ -1,10 +1,11 @@
 /**
- * How each game's screens move. Persona 5 slams and overshoots, Persona 3 flows like water, Metaphor is painted on.
+ * How each game's screens move. Persona 5 slams and overshoots, Persona 3 flows like water, Metaphor is painted on,
+ * Persona 4 switches on like an old TV.
  *
  * Every change redraws the page, which would cut an animation off halfway. So each one is remembered with its start
  * time, and picked up from the same moment after a redraw.
  */
-type Look = "p5r" | "p3r" | "metaphor";
+type Look = "p5r" | "p3r" | "metaphor" | "p4g";
 type Move = { from: Keyframe; ms: number; ease: string };
 const LOOKS: Record<Look, { page: (dir: number) => Move; out: (dir: number) => Move; next: Move; nextOut: Move; digit: Move; digitOut: Move; gap: number }> = {
   p5r: {
@@ -30,6 +31,14 @@ const LOOKS: Record<Look, { page: (dir: number) => Move; out: (dir: number) => M
     nextOut: { from: { opacity: 0, translate: "0 -20px", rotate: "-1deg" }, ms: 170, ease: "ease-in" },
     digit: { from: { opacity: 0, scale: "1.3" }, ms: 560, ease: "cubic-bezier(.22,1,.36,1)" },
     digitOut: { from: { opacity: 0, scale: ".8" }, ms: 240, ease: "ease-in" }, gap: 70,
+  },
+  p4g: {
+    page: () => ({ from: { opacity: 0, scale: "1.04 .02" }, ms: 340, ease: "cubic-bezier(.2,1.2,.4,1)" }),
+    out: () => ({ from: { opacity: 0, scale: "1 .01" }, ms: 160, ease: "cubic-bezier(.6,0,.9,.4)" }),
+    next: { from: { opacity: 0, scale: "1.04 .02" }, ms: 340, ease: "cubic-bezier(.2,1.2,.4,1)" },
+    nextOut: { from: { opacity: 0, scale: "1 .01" }, ms: 160, ease: "cubic-bezier(.6,0,.9,.4)" },
+    digit: { from: { opacity: 0, translate: "0 90px" }, ms: 360, ease: "cubic-bezier(.2,1.3,.4,1)" },
+    digitOut: { from: { opacity: 0, translate: "0 -90px" }, ms: 220, ease: "cubic-bezier(.5,0,.9,.5)" }, gap: 50,
   },
 };
 
@@ -148,10 +157,10 @@ export function clearNext(): number { const el = app().querySelector(".next"); i
 
 /** Covers the whole screen in the new game's style, swaps the look underneath, then uncovers it. `name` is ready-made HTML. */
 export async function cover(id: Look, name: string, swap: () => void) {
-  const w = document.createElement("div"), n = id === "metaphor" ? 7 : id === "p5r" ? 3 : 2; w.className = `wipe w-${id}`; w.setAttribute("aria-hidden", "true");
+  const w = document.createElement("div"), n = { metaphor: 7, p4g: 6, p5r: 3, p3r: 2 }[id]; w.className = `wipe w-${id}`; w.setAttribute("aria-hidden", "true");
   w.innerHTML = `${"<i></i>".repeat(n)}<b><span>${name}</span></b>`; document.body.append(w);
-  const layers = [...w.querySelectorAll(":scope > i")], text = w.querySelector("b")!, side = (i: number) => id === "metaphor" && i % 2 ? -1 : 1;
-  const gone = (i: number, end: number) => id === "p3r" ? `0 ${end * 125}%` : `${end * side(i) * 102}% 0`;
+  const layers = [...w.querySelectorAll(":scope > i")], text = w.querySelector("b")!, side = (i: number) => (id === "metaphor" || id === "p4g") && i % 2 ? -1 : 1;
+  const gone = (i: number, end: number) => id === "p3r" ? `0 ${end * 125}%` : id === "p4g" ? `0 ${end * side(i) * 102}%` : `${end * side(i) * 102}% 0`;
   const inMs = id === "p5r" ? 300 : 440, gap = id === "metaphor" ? 34 : 60, last = inMs + gap * (n - 1), ease = id === "p5r" ? "cubic-bezier(.3,0,.1,1)" : "cubic-bezier(.45,0,.15,1)";
   try {
     layers.forEach((el, i) => el.animate([{ translate: gone(i, id === "metaphor" ? -1 : 1) }, { translate: "0 0" }], { duration: inMs, delay: i * gap, easing: ease, fill: "both" }));

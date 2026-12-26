@@ -1,7 +1,8 @@
-import p5r from "../data/p5r.json"; import p3r from "../data/p3r.json"; import metaphor from "../data/metaphor.json";
+import p5r from "../data/p5r.json"; import p3r from "../data/p3r.json"; import metaphor from "../data/metaphor.json"; import p4g from "../data/p4g.json";
 import { addDays, type Game, type Link, type Save } from "./planner.ts";
 
-export const games = [p5r, p3r, metaphor] as unknown as Game[];
+/** Saves and phone codes remember a game by its place here, so new games go at the end. */
+export const games = [p5r, p3r, metaphor, p4g] as unknown as Game[];
 
 /** Everything the app remembers. `cur` is the open game tab. `saves` has one entry per game, or null if it isn't set up yet.
  * `cleared` keeps progress someone wiped, so they can take it back until they set the game up again. */

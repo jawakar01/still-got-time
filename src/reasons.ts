@@ -42,5 +42,11 @@ export function reason(g: Game, s: Save, p: Plan): Reason | null {
   return null;
 }
 
+/** Ranks the story gives on a known day, in order: bonds that need no free time, and people who join by themselves. */
+export const storyRanks = (g: Game) => [
+  ...g.auto.flatMap(a => Object.keys(a.ranks).map((k, i, all) => ({ id: a.id, from: i ? +all[i - 1] : 0, to: +k, date: a.ranks[k] }))).filter(x => /^\d{4}-/.test(x.date)),
+  ...g.links.filter(l => l.freeFirst).map(l => ({ id: l.id, from: 0, to: 1, date: l.start })),
+].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+
 /** The day the plan finishes each person who isn't finished yet, in order. */
 export const finishes = (g: Game, p: Plan) => hangouts(p.steps).filter(y => y.up && y.rank === targetOf(g, g.links.find(l => l.id === y.id)!)).map(y => ({ id: y.id, date: y.date }));

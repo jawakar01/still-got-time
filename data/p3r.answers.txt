@@ -3,6 +3,7 @@
 ; Kenji has points because his source lists them. Points for everyone else are still needed.
 # kenji
 source: https://www.rpgsite.net/guide/15317-persona-3-reload-kenji-tomochika-magician-social-link-choices-guide
+R1: any
 R2: +1 deny it, or say it's a secret | +1 agree, or say you like them all
 R3: +3 ask if he means life | +1 wish him luck
 R4: +3 wish him luck
