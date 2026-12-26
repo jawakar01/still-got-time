@@ -1,12 +1,21 @@
-# Makes the two downloads. Runs for each release, or by hand from the Actions page.
+# Builds the Windows exe and the Android APK. Runs on version tags, or manually.
 name: Build apps
 on:
   workflow_dispatch:
     inputs:
-      apk_from: { description: "Only test this apk: the number of an earlier run, or a release like v0.1.0. Leave empty to build.", required: false, default: "" }
-      swipe: { description: "Test with swipe navigation instead of three buttons.", required: false, type: boolean, default: false }
-      phone: { description: "default is the light phone. google_apis has Google's services.", required: false, default: "default" }
-      gpu: { description: "What stands in for the phone's graphics chip. The older swiftshader_indirect often shuts the whole phone down.", required: false, default: "swangle_indirect" }
+      apk_from:
+        description: "Skip the build and test this APK: a run ID, or a release tag like v0.1.0. Empty builds a new one."
+        default: ""
+      swipe:
+        description: "Test with gesture navigation instead of three-button navigation."
+        type: boolean
+        default: false
+      phone:
+        description: "Emulator system image. default is plain AOSP, google_apis adds Google services."
+        default: "default"
+      gpu:
+        description: "Emulator GPU backend. The older swiftshader_indirect often crashes the emulator."
+        default: "swangle_indirect"
   push: { tags: ["v*"] }
 permissions: { contents: read, actions: read }
 jobs:
@@ -23,7 +32,10 @@ jobs:
       - run: npm ci
       - run: npx tauri build --no-bundle
       - uses: actions/upload-artifact@v7
-        with: { name: StillGotTime-windows, path: src-tauri/target/release/StillGotTime.exe, if-no-files-found: error }
+        with:
+          name: StillGotTime-windows
+          path: src-tauri/target/release/StillGotTime.exe
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with: { name: cargo-lock, path: src-tauri/Cargo.lock }
   android:
@@ -45,11 +57,11 @@ jobs:
           export NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
           npx tauri android init --ci
           npx tauri icon assets/icon.svg
-          # The app works offline, so it swaps the internet permission for the camera, which Android asks about only on Scan.
+          # The app works offline, so replace the INTERNET permission with CAMERA, which is requested only on Scan.
           manifest=src-tauri/gen/android/app/src/main/AndroidManifest.xml
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" */>#<uses-permission android:name="android.permission.CAMERA" /><uses-feature android:name="android.hardware.camera" android:required="false" />#' "$manifest"
           grep -q permission.CAMERA "$manifest"
-          # White clock and battery icons, because the app is dark or colourful behind them.
+          # Light status bar icons, because every theme is dark or saturated behind them.
           main="$(find src-tauri/gen/android/app/src/main/java -name MainActivity.kt)"
           sed -i 's#^    enableEdgeToEdge()#    val bar = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)\n    enableEdgeToEdge(bar, bar)#' "$main"
           grep -q "enableEdgeToEdge(bar, bar)" "$main"
@@ -82,8 +94,11 @@ jobs:
         env: { TAG: "${{ inputs.apk_from }}", GH_TOKEN: "${{ github.token }}" }
       - uses: actions/download-artifact@v7
         if: ${{ !startsWith(inputs.apk_from, 'v') }}
-        with: { name: StillGotTime-android, run-id: "${{ inputs.apk_from || github.run_id }}", github-token: "${{ github.token }}" }
-      - name: Let the pretend phone run at full speed
+        with:
+          name: StillGotTime-android
+          run-id: "${{ inputs.apk_from || github.run_id }}"
+          github-token: "${{ github.token }}"
+      - name: Enable KVM for the Android emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm

@@ -1,6 +1,8 @@
 # Save format notes
 
-Collected on 26 Dec 2026 by reading other people's open-source work. The app can now read Persona 5 Royal, Persona 4 Golden and Persona 3 Reload saves, but that has only been tested with made-up ones so far, not with a real save.
+Collected on 26 Dec 2026 by reading other people's open-source work. The app reads Persona 5 Royal, Persona 4 Golden and Persona 3 Reload saves.
+
+Tested on 26 Dec 2026 against one player's Steam saves: 16 from Persona 5 Royal and 15 from Persona 3 Reload. All of them opened, no rank or playtime went backwards from one date to the next, and each save inside the planning window gave a valid plan. The values were not compared with the in-game screens one by one. Persona 4 Golden has only been tested with synthetic fixtures. `test/real-saves.test.ts` repeats the check on any PC that has Steam saves, and `test/save-fixtures.ts` builds the synthetic ones.
 
 Main reference: https://github.com/Luckyseer/p3r-save-editor (Persona Save Lab, MIT). It already reads and writes Persona 5 Royal and Persona 3 Reload saves in the browser. If its code is reused, keep its LICENSE, including the P3R-Save-EnDecryptor notice inside it.
 
