@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://jawakar01.github.io/still-got-time/"><img src="docs/images/open-web.png" alt="Use it in your browser" width="290"></a>
+  <a href="https://still-got-time.github.io/"><img src="docs/images/open-web.png" alt="Use it in your browser" width="290"></a>
 </p>
 
 <p align="center">
@@ -51,7 +51,7 @@ Bonds that only move with the story aren't counted here, but the app shows them 
 
 **In your browser**
 
-Open [the web version](https://jawakar01.github.io/still-got-time/) on any PC or phone. Open your save or type in where you are. The page tells you where Steam keeps your saves. Your save is read on your device and isn't uploaded.
+Open [the web version](https://still-got-time.github.io/) on any PC or phone. Open your save or type in where you are. The page tells you where Steam keeps your saves. Your save is read on your device and isn't uploaded.
 
 **On Windows**
 
@@ -125,7 +125,7 @@ npm run build
 | `npm run build` | Makes the screens in `dist/` |
 | `npx tauri build --no-bundle` | Makes the Windows app. This also needs [Rust](https://rustup.rs) |
 
-GitHub makes both apps with [this workflow](.github/workflows/apps.yml) and the web version with [this one](.github/workflows/website.yml).
+GitHub makes both apps with [this workflow](.github/workflows/apps.yml) and the web version from [this small project](https://github.com/still-got-time/still-got-time.github.io).
 
 ```
 data/        dates, ranks, answers and Personas for each game
