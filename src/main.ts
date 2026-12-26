@@ -59,17 +59,23 @@ type Next = { save: Save; plan: Plan };
 let helper: Worker | null = null, asked = "", next: { key: string; followed: Next; other: Next } | null = null;
 try { helper = new Worker("ahead.js"); helper.onmessage = e => { next = e.data; asked = ""; lookAhead(); }; helper.onerror = () => { helper = null; }; } catch { helper = null; }
 function lookAhead() { if (!helper || asked || due || !P || P.steps.length < 2) return; const key = planKey(); if (next?.key === key) return; asked = key; helper.postMessage({ key, game: whole(), save: S(), plan: P }); }
+/** Redrawing swaps every button for a new one, and a tap is lost if its button goes away under the finger. So a redraw nobody tapped for waits until the finger is up. */
+let hands = 0, later = 0;
+addEventListener("pointerdown", e => { hands = (e.target as HTMLElement).closest?.("button") ? performance.now() + 1000 : 0; }, true);
+for (const x of ["pointerup", "pointercancel"]) addEventListener(x, () => { if (hands) hands = performance.now() + 60; }, true);
+addEventListener("click", () => { hands = 0; }, true);
+const drawSoon = () => { clearTimeout(later); if (performance.now() < hands) later = window.setTimeout(drawSoon, 40); else draw(); };
 /** Planning can take most of a second on a phone, so buttons respond first and quick taps share one new plan. */
-const replanSoon = () => { clearTimeout(due); due = window.setTimeout(() => { replan(); draw(); }, 150); };
+const replanSoon = () => { clearTimeout(due); due = window.setTimeout(() => { replan(); drawSoon(); }, 150); };
 /** Every change to someone's progress goes through here, so Undo always works. */
-function edit(change: () => void, thenPlan = true) { history.push(JSON.stringify(st)); if (history.length > 100) history.shift(); change(); if (thenPlan) replanSoon(); store(); draw(); }
+function edit(change: () => void, thenPlan = true) { history.push(JSON.stringify(st)); if (history.length > 100) history.shift(); change(); if (thenPlan) replanSoon(); store(); drawSoon(); }
 
 /** Games whose answers didn't load, and the one loading now. A bad connection must never look like "no answers". */
 const broken = new Set<string>(); let fetching = "";
 async function loadAnswers() {
   const id = G().id; if (loaded[id] || !st.answers || broken.has(id) || fetching === id) return; fetching = id;
   try { const r = await fetch(`answers/${id}.txt`); if (!r.ok) throw new Error(); const text = await r.text(); if (st.answers) loaded[id] = parseAnswers(text); } catch { broken.add(id); }
-  if (fetching === id) fetching = ""; draw();
+  if (fetching === id) fetching = ""; drawSoon();
 }
 
 // ---------- small pieces
@@ -338,6 +344,7 @@ const ORDER = ["scan", "start", "setup", "today", "people", "plan", "answers", "
 const TABS: [Tab, string][] = [["today", "Today"], ["people", "People"], ["plan", "Plan"], ["answers", "Answers"], ["settings", "Settings"]];
 let shown = "";
 function draw() {
+  clearTimeout(later);
   const was = motion.before();
   const f = document.activeElement as HTMLElement | null, d = f?.dataset, back = d?.a ? `[data-a="${d.a}"]${d.id ? `[data-id="${CSS.escape(d.id)}"]` : ""}${d.n ? `[data-n="${d.n}"]` : ""}` : d?.c ? `[data-c="${d.c}"]` : "";
   const g = G(), root = document.documentElement, all = daysLeft(g, g.start), where = `${g.id} ${hangout ? "hangout" : panel ? panel.at === "form" ? "setup" : panel.at : ready() ? tab : "start"}`, y = scrollY;
@@ -382,7 +389,7 @@ function openSave(bytes: ArrayBuffer): Promise<{ found?: Found; problem?: string
 /** Lists the saves on this PC, newest first. */
 async function lookForSaves() {
   const id = G().id; if (!pc || !CAN_OPEN() || slots[id]?.busy) return;
-  const x = slots[id] = { busy: true as boolean, rows: [] as Row[] }, show = () => { if (G().id === id && shown === `${id} start`) draw(); };
+  const x = slots[id] = { busy: true as boolean, rows: [] as Row[] }, show = () => { if (G().id === id && shown === `${id} start`) drawSoon(); };
   try {
     const list = (await tauri.core.invoke("list_saves", { game: id }) as number[]).map((saved, slot) => ({ saved, slot })).sort((a, b) => b.saved - a.saved);
     for (const { saved, slot } of list) { try { x.rows.push({ saved, ...await openSave(await tauri.core.invoke("read_save", { game: id, slot, saved })) }); } catch { x.rows.push({ saved, problem: CANT }); } show(); }
