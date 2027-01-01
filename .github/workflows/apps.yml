@@ -80,7 +80,7 @@ jobs:
       - if: startsWith(inputs.apk_from, 'v')
         run: gh release download "$TAG" -p StillGotTime.apk
         env: { TAG: "${{ inputs.apk_from }}", GH_TOKEN: "${{ github.token }}" }
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         if: ${{ !startsWith(inputs.apk_from, 'v') }}
         with: { name: StillGotTime-android, run-id: "${{ inputs.apk_from || github.run_id }}", github-token: "${{ github.token }}" }
       - name: Let the pretend phone run at full speed
